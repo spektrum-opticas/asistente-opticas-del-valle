@@ -346,6 +346,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .marca .logo-box.has{width:240px;height:90px}
 .marca .logo-actions{margin-top:0;align-items:center}
 /* ===== Agenda, POS e Inventario ===== */
+#panel-pos .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#panel-pos .kpi b{font-size:clamp(1.15rem,4.6vw,1.6rem);white-space:nowrap}
 .dlg.pv form{display:flex;flex-direction:column}
 .dlg.pv label,.pv-f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:700}
 .dlg.pv input:not([type=checkbox]),.dlg.pv select,.dlg.pv textarea,.pv-f input,.pv-f select,.pv-ln input,.pv-pg input,.pv-pg select,.pv-cam input,.ag-top input,.toolbar select{font:inherit;font-weight:400;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-width:0;width:100%}
@@ -3439,7 +3440,7 @@ function iniciarDatos(){
   db.collection("expedientes").limit(5000).onSnapshot(s=>{ expList=s.docs.map(d=>({id:d.id,...d.data()})); expMap=Object.fromEntries(expList.map(x=>[x.id,x])); expLoaded=true;
     const op=document.querySelector('#srcSel option[value="__exp"]'); if(op) op.textContent=`Expedientes · ${expList.length} pacientes`;
     if(srcId==="__exp"&&tpl) srcRows=rowsFor(tpl); renderAll(); integrarCargas(); },()=>{ expLoaded=true; renderExp(); });
-  db.collection("reportes").limit(50).onSnapshot(s=>{ const m={}; s.docs.forEach(d=>{ const k=/^crecimiento-(\d{4})$/.exec(d.id); if(k) m[+k[1]]=d.data(); }); crecDocs=m; renderCrec(); },()=>{});
+  db.collection("reportes").limit(500).onSnapshot(s=>{ const m={}; if(POS) POS.reportes(Object.fromEntries(s.docs.map(d=>[d.id,d.data()]))); s.docs.forEach(d=>{ const k=/^crecimiento-(\d{4})$/.exec(d.id); if(k) m[+k[1]]=d.data(); }); crecDocs=m; renderCrec(); },()=>{});
   if(window.odvTemporada) db.doc("config/temporada").onSnapshot(s=>odvTemporada.recibe(s.exists?s.data():null),()=>{});
   db.doc("config/marca").onSnapshot(s=>showLogo(s.exists?s.data().logoUrl:null),()=>{});
   db.doc("config/permisos").onSnapshot(s=>{ const d=s.exists?s.data():null; if(JSON.stringify(d)===JSON.stringify(permInfo)) return; permInfo=d; aplicarPermisos(permInfo); permBorrador=null; applyAccess(); },()=>{});
