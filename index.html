@@ -1982,6 +1982,7 @@ function applyAccess(){
   $("#loginLead").textContent=modoSetup?"Todavía no hay usuarios. Crea la cuenta del administrador; recibirás tu ID (OV-001) para entrar.":"Entra con tu nombre o con tu ID de usuario, como prefieras.";
   $("#sesionBox").hidden=!current; $("#themeBtn").hidden=!!current;
   if(current){ $("#sesionName").textContent=`${current.id} · ${current.rol}`; $("#userName").textContent=current.nombre; $("#userIni").textContent=(current.nombre||"OV").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase(); }
+  if(window.odvTemporada){ odvTemporada.admin(esAdmin()); odvTemporada.guardar=c=>DB.doc("config/temporada").set({...c,actualizado:new Date().toISOString(),por:quien()}); }
   $("#marcaBox").hidden=!puede("logo");
   const lg=puede("logo"); $("#logoBtn").hidden=!lg; $("#logoMsg").hidden=!lg; $("#logoBox").style.cursor=lg?"pointer":"default"; $("#logoBox").tabIndex=lg?0:-1;
   $("#logoBox").hidden=!current;
@@ -3162,6 +3163,7 @@ function iniciarDatos(){
     const op=document.querySelector('#srcSel option[value="__exp"]'); if(op) op.textContent=`Expedientes · ${expList.length} pacientes`;
     if(srcId==="__exp"&&tpl) srcRows=rowsFor(tpl); renderAll(); integrarCargas(); },()=>{ expLoaded=true; renderExp(); });
   db.collection("reportes").limit(50).onSnapshot(s=>{ const m={}; s.docs.forEach(d=>{ const k=/^crecimiento-(\d{4})$/.exec(d.id); if(k) m[+k[1]]=d.data(); }); crecDocs=m; renderCrec(); },()=>{});
+  if(window.odvTemporada) db.doc("config/temporada").onSnapshot(s=>odvTemporada.recibe(s.exists?s.data():null),()=>{});
   db.doc("config/marca").onSnapshot(s=>showLogo(s.exists?s.data().logoUrl:null),()=>{});
   db.doc("config/permisos").onSnapshot(s=>{ const d=s.exists?s.data():null; if(JSON.stringify(d)===JSON.stringify(permInfo)) return; permInfo=d; aplicarPermisos(permInfo); permBorrador=null; applyAccess(); },()=>{});
   setTimeout(()=>syncEncuesta(false),600);

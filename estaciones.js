@@ -1,6 +1,6 @@
 /* Decoración de temporada: colores, animación y mensaje según la fecha (hora del centro de México).
    Para cambiar un mensaje edita t (título) y m (texto) en TEMAS. Para cambiar fechas edita calendario().
-   Vista previa de cualquier tema: agrega ?temporada=navidad a la dirección. */
+   El Administrador elige y aplica para todos los equipos (documento config/temporada); los demás solo lo ven. */
 (()=>{
 "use strict";
 /* c: claro [acento, suave, fondo] y oscuro [acento, suave, fondo] · b: degradado del letrero · p: figuras · k: colores de las figuras */
@@ -111,8 +111,7 @@ function pintaColores(T){
   const mt=document.querySelector('meta[name="theme-color"]'); if(mt) mt.content=T.b[0];
 }
 const base=document.createElement("style");
-base.textContent=`#estFondo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;transition:opacity .8s}
-#estFondo.frente{z-index:15}
+base.textContent=`#estFondo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
 #estLetrero{position:relative;overflow:hidden;border-radius:var(--r);color:#fff;min-height:124px;display:flex;align-items:center;flex:none}
 #estLetrero canvas{position:absolute;inset:0;width:100%;height:100%}
 #estLetrero .tx{position:relative;padding:18px 52px 18px 20px;max-width:min(66%,560px);display:flex;flex-direction:column;gap:6px;text-shadow:0 1px 3px rgba(0,0,0,.45)}
@@ -156,7 +155,7 @@ function sprite(tipo,k,borde){
   if(borde){ g.shadowColor="rgba(20,50,80,.55)"; g.shadowBlur=5; }
   F[tipo](g,k); return cacheS[id]=cv;
 }
-const TAM={nieve:6,copo:11,hoja:12,petalo:10,flor:11,cempa:12,corazon:10,confeti:9,estrella:10,destello:10,solecito:12,globo:24,lapiz:15,lentes:17,murcielago:17,etiqueta:13};
+const TAM={nieve:8,copo:13,hoja:12,petalo:10,flor:11,cempa:12,corazon:10,confeti:9,estrella:10,destello:10,solecito:12,globo:24,lapiz:15,lentes:17,murcielago:17,etiqueta:13};
 
 /* ===== Escenas del letrero ===== */
 const az=(i,s=1)=>{ const x=Math.sin(i*127.1+s*311.7)*43758.5453; return x-Math.floor(x); };
@@ -197,14 +196,21 @@ const ESC={
 
 /* ===== Motor ===== */
 const quieto=matchMedia("(prefers-reduced-motion:reduce)");
-let T=null, id=null, forzado=null, anim=lee("odv-anim")!=="no", fondo,letrero,cvL,sel,chk, pz=[],pl=[], W=0,H=0,w=0,h=0,dpr=1, prev=0, raf=0;
+/* cfg es lo que el Administrador aplicó para todos; bor es lo que está probando y aún no aplica */
+const limpia=c=>({tema:c&&Object.hasOwn(TEMAS,c.tema)?c.tema:null,anim:!(c&&c.anim===false),oculto:(c&&typeof c.oculto==="string"&&c.oculto)||null});
+let cfg=limpia((()=>{ try{ return JSON.parse(lee("odv-temporada")); }catch(e){ return null; } })()), bor=null, admin=false, guardando=false, aviso="";
+let T=null, id=null, anim=cfg.anim, fondo,letrero,cvL,sel, pz=[],pl=[], W=0,H=0,w=0,h=0,dpr=1, prev=0, raf=0;
 const esOscuro=()=>{ const a=document.documentElement.getAttribute("data-theme"); return a?a==="dark":matchMedia("(prefers-color-scheme:dark)").matches; };
 const mueve=()=>anim&&!quieto.matches;
-function crea(n,A,B,esc){ const r=[]; for(let i=0;i<n;i++){ const tp=T.p[i%T.p.length],z=.65+Math.random()*.7; r.push({tp,k:T.k[Math.floor(Math.random()*T.k.length)],x:Math.random()*A,y:Math.random()*B,r:TAM[tp]*z*esc,v:(18+22*z)*(tp==="confeti"?1.3:1),f:Math.random()*TAU,rot:Math.random()*TAU,vr:(Math.random()-.5)*1.6}); } return r; }
+/* Cada figura lleva el movimiento de su propio tema: en una fiesta se combina la estación con la celebración */
+const EST=["primavera","verano","otono","invierno"];
+function estacion(){ if(EST.includes(id)) return id; const cal=calendario(hoy()[0]),n=cal.find(c=>c[0]===id)[1]; return cal.filter(c=>EST.includes(c[0])&&n>=c[1]&&n<=c[2])[0][0]; }
+function crea(n,A,B,esc,temas){ const r=[]; for(let i=0;i<n;i++){ const T=temas[i%temas.length],tp=T.p[Math.floor(i/temas.length)%T.p.length],z=.65+Math.random()*.7; r.push({tp,mov:T.mov||"cae",k:T.k[Math.floor(Math.random()*T.k.length)],x:Math.random()*A,y:Math.random()*B,r:TAM[tp]*z*esc,v:(18+22*z)*(tp==="confeti"?1.3:1),f:Math.random()*TAU,rot:Math.random()*TAU,vr:(Math.random()-.5)*1.6}); } return r; }
+/* Sobre tarjetas blancas los tonos casi blancos se cambian por uno que sí se vea */
+const CLAROS={"#ffffff":"#8db9de","#dcefff":"#79add9","#bfe0fa":"#69a0d0","#e8f5ff":"#8db9de","#d3e9fb":"#79add9","#f4f0ff":"#b9a2ee","#fff0b8":"#f0c94a","#ffe99a":"#f2bd2c","#fff3c2":"#e8c04a","#fff2cc":"#e8c04a","#ffe0ea":"#f59abb","#ffd1e0":"#f28fb2","#bdeef5":"#5fc0d0","#e3cbf6":"#b98ae0"};
 const FIJOS=new Set(["globo","corazon","lentes","murcielago","estrella","solecito"]);
-function pasoP(g,ps,A,B,dt,t,borde,alfa){
-  const mov=T.mov||"cae";
-  for(const p of ps){
+function pasoP(g,ps,A,B,dt,t,borde,alfa,aire=0){
+  for(const p of ps){ const mov=p.mov; p.x+=aire*95*dt; p.rot+=aire*1.6*dt;
     let a=alfa,sx=1,rot;
     if(mov==="flota"){ p.y-=p.v*.18*dt; p.x+=Math.sin(t*.5+p.f)*6*dt; a*=.35+.65*Math.abs(Math.sin(t*.8+p.f)); }
     else if(mov==="sube"){ p.y-=p.v*.8*dt; p.x+=Math.sin(t*.9+p.f)*14*dt; }
@@ -212,54 +218,93 @@ function pasoP(g,ps,A,B,dt,t,borde,alfa){
     else { p.y+=p.v*dt; p.x+=Math.sin(t*.9+p.f)*20*dt; p.rot+=p.vr*dt; if(p.tp==="hoja"||p.tp==="petalo"||p.tp==="confeti") sx=Math.cos(t*1.8+p.f)*.75+.25*(Math.cos(t*1.8+p.f)<0?-1:1); }
     const m=p.r*1.5; if(p.y>B+m){ p.y=-m; p.x=Math.random()*A; } else if(p.y<-m){ p.y=B+m; p.x=Math.random()*A; } if(p.x>A+m) p.x=-m; else if(p.x<-m) p.x=A+m;
     rot=FIJOS.has(p.tp)?Math.sin(t+p.f)*.14:p.rot;
-    let k=p.k; if(borde&&p.tp==="murcielago"&&esOscuro()) k="#ff9d47";
+    let k=p.k; if(borde&&CLAROS[k]) k=CLAROS[k]; if(borde&&p.tp==="murcielago"&&esOscuro()) k="#ff9d47";
     g.globalAlpha=a; g.save(); g.translate(p.x,p.y); g.rotate(rot); g.scale(sx,1); g.drawImage(sprite(p.tp,k,borde),-p.r,-p.r,p.r*2,p.r*2); g.restore();
   }
   g.globalAlpha=1;
 }
-function mide(){
+function mide(){ estAct=estacion();
   dpr=Math.min(devicePixelRatio||1,2);
-  const a=innerWidth,b=innerHeight; if(a!==W||Math.abs(b-H)>120||fondo.width!==Math.round(a*dpr)){ W=a; H=b; fondo.width=W*dpr; fondo.height=H*dpr; pz=crea(Math.max(12,Math.min(34,Math.round(W*H/32000))),W,H,1); }
-  const r=letrero.getBoundingClientRect(); if(r.width&&(Math.abs(r.width-w)>1||Math.abs(r.height-h)>1)){ w=r.width; h=r.height; cvL.width=w*dpr; cvL.height=h*dpr; pl=crea(Math.max(8,Math.min(22,Math.round(w/42))),w,h,.75); }
+  const a=innerWidth,b=innerHeight; if(a!==W||Math.abs(b-H)>120||fondo.width!==Math.round(a*dpr)){ W=a; H=b; fondo.width=W*dpr; fondo.height=H*dpr; const e=TEMAS[estacion()]; pz=crea(Math.max(16,Math.min(44,Math.round(W*H/23000))),W,H,1.1,e===T?[T]:[e,T]); }
+  const r=letrero.getBoundingClientRect(); if(r.width&&(Math.abs(r.width-w)>1||Math.abs(r.height-h)>1)){ w=r.width; h=r.height; cvL.width=w*dpr; cvL.height=h*dpr; pl=crea(Math.max(8,Math.min(22,Math.round(w/42))),w,h,.75,[T]); }
 }
+/* Ráfagas: cada tanto pasan líneas de aire y empujan a las figuras. Más fuertes en otoño e invierno */
+const AIRE={primavera:.6,verano:.35,otono:1,invierno:.85};
+function viento(g,t,e,osc){
+  const per=11,c=Math.floor(t/per),u=(t/per-c)/.5; if(u>=1) return 0; const env=Math.sin(Math.PI*u)*AIRE[e];
+  g.save(); g.strokeStyle=osc?"#cfe3f2":"#6f93ad"; g.lineCap="round"; g.lineJoin="round";
+  for(let i=0;i<5;i++){ const y0=H*(.14+.74*az(c*5+i,2)),L=130+150*az(c*5+i,3),x1=-L+(W+L*2)*Math.max(0,u*1.35-.3*az(c*5+i,4)),am=7+7*az(i,5); if(x1<-L||x1-L>W) continue;
+    const Y=x=>y0+Math.sin(x/75+i)*am; g.globalAlpha=(osc?.34:.42)*Math.min(1,env*1.4); g.lineWidth=2.2; g.beginPath(); for(let x=x1-L;x<=x1;x+=8) g.lineTo(x,Y(x));
+    const cy=Y(x1); if(i%2) for(let a=0;a<=4.6;a+=.35){ const q=11-a*1.7; g.lineTo(x1+Math.sin(a)*q,cy-11+Math.cos(a)*q); } g.stroke(); }
+  g.restore(); return env;
+}
+function solPagina(g,t,osc){
+  const x=W-6,y=H*.7,R=Math.min(74,W*.15); g.save(); g.translate(x,y);
+  const h=g.createRadialGradient(0,0,R*.6,0,0,R*4.4); h.addColorStop(0,"rgba(255,196,40,.30)"); h.addColorStop(1,"rgba(255,196,40,0)"); g.fillStyle=h; circ(g,0,0,R*4.4);
+  g.rotate(t*.12); g.globalAlpha=osc?.26:.36; g.fillStyle="#ffbf2e"; for(let i=0;i<12;i++){ g.rotate(TAU/12); const l=R*(1.75+.2*Math.sin(t*1.6+i*2)); g.beginPath(); g.moveTo(-R*.13,-R*1.18); g.lineTo(R*.13,-R*1.18); g.lineTo(0,-l); g.fill(); } circ(g,0,0,R); g.restore();
+}
+let fuerza=.72, estAct="invierno";
 function cuadro(dt,t){
-  if(anim){ const g=fondo.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H); pasoP(g,pz,W,H,dt,t,!esOscuro(),fondo.classList.contains("frente")?.9:.8); }
+  if(anim){ const g=fondo.getContext("2d"),e=estAct,osc=esOscuro(); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    if(e==="verano") solPagina(g,t,osc);
+    pasoP(g,pz,W,H,dt,t,!osc,fuerza,viento(g,t,e,osc)); }
   if(!letrero.hidden&&w){ const L=cvL.getContext("2d"); L.setTransform(dpr,0,0,dpr,0,0); L.clearRect(0,0,w,h); ESC[T.esc](L,w,h,t,T); pasoP(L,pl,w,h,dt,t,false,.8);
     /* Zona del texto más limpia para que siempre se lea */
     L.globalCompositeOperation="destination-out"; const q=L.createLinearGradient(0,0,w,0); q.addColorStop(0,"rgba(0,0,0,.8)"); q.addColorStop(.5,"rgba(0,0,0,.72)"); q.addColorStop(.78,"rgba(0,0,0,0)"); L.fillStyle=q; L.fillRect(0,0,w,h); L.globalCompositeOperation="source-over"; }
 }
 function bucle(ms){ raf=requestAnimationFrame(bucle); if(ms-prev<31) return; const dt=Math.min(.06,(ms-prev)/1000); prev=ms; cuadro(dt,ms/1000); }
-function arranca(){ cancelAnimationFrame(raf); raf=0; if(!fondo) return; fondo.hidden=!anim; mide(); if(mueve()&&!document.hidden){ prev=performance.now(); raf=requestAnimationFrame(bucle); } else cuadro(0,1.4); }
-/* Al abrir, la animación pasa unos segundos por delante y después se queda detrás de las tarjetas */
-let tm1=0,tm2=0;
-function entrada(){ clearTimeout(tm1); clearTimeout(tm2); fondo.style.opacity=1; if(!mueve()){ fondo.classList.remove("frente"); return; } fondo.classList.add("frente"); tm1=setTimeout(()=>{ fondo.style.opacity=0; tm2=setTimeout(()=>{ fondo.classList.remove("frente"); fondo.style.opacity=1; },850); },6000); }
+function arranca(){ cancelAnimationFrame(raf); raf=0; if(!fondo) return; fondo.hidden=!anim; mide(); if(mueve()&&!document.hidden){ prev=performance.now(); cuadro(0,prev/1000); raf=requestAnimationFrame(bucle); } else cuadro(0,1.4); }
+const vig=()=>bor||cfg;
+const llave=()=>id+"-"+hoy()[0];
 function aplica(){
-  const f=hoy(), nuevo=forzado||temaDe(...f); if(nuevo===id) return; id=nuevo; T=TEMAS[id]; pintaColores(T); if(!fondo) return;
-  letrero.querySelector("h2").textContent=T.t; letrero.querySelector("p").textContent=T.m;
-  letrero.hidden=!forzado&&lee("odv-letrero")===id+f[0];
-  W=w=0; arranca(); entrada();
+  const nuevo=vig().tema||temaDe(...hoy()), an=vig().anim, otro=nuevo!==id, otraAn=an!==anim;
+  anim=an; if(otro){ id=nuevo; T=TEMAS[id]; pintaColores(T); }
+  if(!fondo) return;
+  const oc=vig().oculto===llave(), antes=letrero.hidden; letrero.hidden=oc; letrero.querySelector("button").hidden=!admin;
+  if(otro||!letrero.dataset.ok){ letrero.dataset.ok="1"; letrero.querySelector("h2").textContent=T.t; letrero.querySelector("p").textContent=T.m; W=w=0; arranca(); }
+  else if(otraAn||oc!==antes) arranca();
+  pintaMenu();
+}
+function cambia(c){ bor={...vig(),...c}; if(JSON.stringify(bor)===JSON.stringify(cfg)) bor=null; aviso=""; aplica(); }
+async function guarda(){
+  if(!admin||!bor||guardando||!api.guardar) return; const n=bor; guardando=true; aviso="Guardando…"; pintaMenu();
+  try{ await api.guardar(n); cfg=n; if(bor===n) bor=null; pon("odv-temporada",JSON.stringify(cfg)); aviso="Listo. Se aplica en todos los equipos en menos de un minuto."; }
+  catch(e){ aviso="No se pudo guardar. Revisa tu conexión e inténtalo de nuevo."; }
+  guardando=false; aplica();
+}
+let sec=null;
+function pintaMenu(){
+  if(!sec) return; sec.hidden=!admin; if(!admin) return;
+  const v=vig(); sec.querySelectorAll("[data-an]").forEach(b=>b.setAttribute("aria-checked",String((b.dataset.an==="si")===v.anim)));
+  sel.value=v.tema||""; const oc=v.oculto===llave(); sec.querySelector("#estVer").textContent=oc?"Mostrar el mensaje":"Ocultar el mensaje de esta fecha";
+  sec.querySelector("#estGuardar").hidden=sec.querySelector("#estDescartar").hidden=!bor; sec.querySelector("#estGuardar").disabled=guardando;
+  sec.querySelector("#estNota").textContent=aviso||(bor?"Vista previa: por ahora solo la ves tú.":cfg.tema?`Fijo en todos los equipos: ${TEMAS[cfg.tema].n}. No cambia solo hasta que elijas Automático.`:"Automático en todos los equipos, según la fecha.");
 }
 function monta(){
   fondo=document.createElement("canvas"); fondo.id="estFondo"; fondo.setAttribute("aria-hidden","true"); document.body.append(fondo);
   letrero=document.createElement("section"); letrero.id="estLetrero"; letrero.setAttribute("aria-label","Mensaje de temporada");
   letrero.innerHTML='<canvas aria-hidden="true"></canvas><div class="tx"><h2></h2><p></p></div><button type="button" aria-label="Ocultar este mensaje" title="Ocultar este mensaje">×</button>';
   cvL=letrero.querySelector("canvas"); document.querySelector(".wrap").prepend(letrero);
-  letrero.querySelector("button").onclick=()=>{ letrero.hidden=true; if(!forzado) pon("odv-letrero",id+hoy()[0]); };
-  const sec=document.createElement("div"); sec.className="menu-sec"; sec.id="estMenu";
-  sec.innerHTML='<span class="label">Decoración de temporada</span><div class="theme" role="radiogroup" aria-label="Animación"><button type="button" role="radio" data-an="si">Con animación</button><button type="button" role="radio" data-an="no">Sin animación</button></div><label class="small muted" for="estSel">Ver cómo se ve en otra fecha</label><select id="estSel"></select>';
-  const bs=sec.querySelectorAll("[data-an]"), marca=()=>bs.forEach(b=>b.setAttribute("aria-checked",String((b.dataset.an==="si")===anim)));
-  bs.forEach(b=>b.onclick=()=>{ anim=b.dataset.an==="si"; pon("odv-anim",anim?"si":"no"); marca(); arranca(); entrada(); }); marca();
+  letrero.querySelector("button").onclick=()=>{ if(!admin) return; cambia({oculto:llave()}); const m=document.getElementById("userMenu"); if(m) setTimeout(()=>{ m.hidden=false; },0); };
+  sec=document.createElement("div"); sec.className="menu-sec"; sec.id="estMenu"; sec.hidden=true;
+  sec.innerHTML='<span class="label">Decoración en todos los equipos</span><div class="theme" role="radiogroup" aria-label="Animación"><button type="button" role="radio" data-an="si">Con animación</button><button type="button" role="radio" data-an="no">Sin animación</button></div><label class="small muted" for="estSel">Temporada</label><select id="estSel"></select><button class="btn ghost sm" type="button" id="estVer"></button><span class="small muted" id="estNota" role="status"></span><button class="btn sm" type="button" id="estGuardar">Aplicar en todos los equipos</button><button class="btn ghost sm" type="button" id="estDescartar">Descartar</button>';
+  sec.querySelectorAll("[data-an]").forEach(b=>b.onclick=()=>cambia({anim:b.dataset.an==="si"}));
   sel=sec.querySelector("select"); sel.innerHTML='<option value="">Automático (según la fecha)</option>'+Object.keys(TEMAS).map(k=>`<option value="${k}">${TEMAS[k].n}</option>`).join("");
-  sel.value=forzado||""; sel.onchange=()=>{ forzado=sel.value||null; id=null; aplica(); scrollTo({top:0}); };
+  sel.onchange=()=>{ cambia({tema:sel.value||null,oculto:null}); scrollTo({top:0}); };
+  sec.querySelector("#estVer").onclick=()=>cambia({oculto:vig().oculto===llave()?null:llave()});
+  sec.querySelector("#estGuardar").onclick=guarda;
+  sec.querySelector("#estDescartar").onclick=()=>{ bor=null; aviso=""; aplica(); };
   const salir=document.getElementById("logoutBtn"); salir.parentNode.insertBefore(sec,salir);
-  id=null; aplica();
+  aplica();
   if(window.ResizeObserver) new ResizeObserver(()=>arranca()).observe(letrero);
   addEventListener("resize",arranca); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) aplica(); arranca(); });
   quieto.addEventListener("change",arranca);
   setInterval(aplica,60000); /* el equipo de la tienda queda abierto: cambia solo a medianoche */
 }
-const q=new URLSearchParams(location.search).get("temporada"); if(q&&Object.hasOwn(TEMAS,q)) forzado=q;
-window.odvTemporada={TEMAS,temaDe};
+/* Lo usa index.html: recibe el ajuste compartido, avisa si quien entró es Administrador y guarda */
+const api=window.odvTemporada={TEMAS,temaDe,guardar:null,
+  recibe(d){ const n=limpia(d); if(JSON.stringify(n)===JSON.stringify(cfg)) return; cfg=n; pon("odv-temporada",JSON.stringify(cfg)); aplica(); },
+  admin(si){ if(admin===!!si) return; admin=!!si; if(!admin) bor=null; aplica(); }};
 aplica();
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",monta); else monta();
 })();
