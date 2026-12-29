@@ -361,6 +361,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pv-nav{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin-block:14px;overflow-x:auto}
 .pv-nav button{font:inherit;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;padding:10px 12px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .pv-nav button[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.pv-fil{display:flex;gap:8px;flex-wrap:wrap}.pv-fil button{font:inherit;font-size:.86rem;font-weight:600;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer;min-height:38px}.pv-fil button b{color:var(--accent);margin-left:4px}.pv-fil button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff}.pv-fil button[aria-checked="true"] b{color:#fff}
+.pv-tr{grid-template-columns:minmax(0,1fr) minmax(0,auto)}.pv-ac{justify-content:flex-end;max-width:330px}@media (max-width:720px){.pv-tr{grid-template-columns:1fr}.pv-ac{justify-content:flex-start;max-width:none}}
+.pv-pasos{list-style:none;margin:0;padding:0}.pv-pasos li{position:relative;padding:0 0 12px 28px;display:flex;flex-direction:column}.pv-pasos li::before{content:"";position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}.pv-pasos li::after{content:"";position:absolute;left:11px;top:20px;bottom:-2px;width:2px;background:var(--line)}.pv-pasos li:last-child::after{display:none}.pv-pasos li.ok::before{background:var(--ok);border-color:var(--ok)}.pv-pasos span{font-size:.82rem;color:var(--muted)}
+.step>.search{flex:none;width:100%}#posC{display:flex;flex-direction:column;gap:16px}
+.pv-pie{border-top:1px solid var(--line);padding-top:12px}
 .pv-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.pv-izq{display:flex;flex-direction:column;gap:16px;min-width:0}
 .pv-res{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
 .pv-op{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;cursor:pointer}
@@ -2771,7 +2776,7 @@ function renderHistVis(){
    CIL y EJE no cambian. La D.I. guardada solo se usa donde aplica la ESF guardada; en las demás se captura. Lo capturado aquí no modifica el expediente.
    El material sale de la orden (trabajo) que se elija; si solo hay una que corresponda, se elige sola. */
 const DIST={todo:"Receta completa",lejos:"Receta para visión lejana",inter:"Receta para visión intermedia",cerca:"Receta para visión cercana"};
-let distKey="", distAj={};
+let distAj={};
 const conSigno=n=>{ const r=Math.round(n*100)/100; return r>0?"+"+r.toFixed(2):r<0?r.toFixed(2):"0.00"; };
 const numRx=v=>v==null||v===""||!/^[+-]?\d+(\.\d+)?$/.test(String(v).trim())?null:Number(v);
 const rxVacia=o=>!o||!RXI.some(k=>nzv(o[k])!=null);
@@ -2848,13 +2853,14 @@ function matDe(k,ords,x){
   nota=nota.trim();
   return {falta:a.ord===""&&!a.mat,mat:a.mat||"",arm:a.arm||"",orden:sel?o.t:null,nota};
 }
-function renderDist(){
-  const el=$("#exDist"); const x=exCur&&expMap[exCur]; if(!el) return;
-  if(!x||!hasRx(x)){ el.innerHTML=""; distKey=""; return; }
+/* Se usa en la ficha y en POS › Imprimir: cada recuadro guarda sus propios ajustes para no mezclar pacientes */
+function renderDist(el=$("#exDist"),x=exCur&&expMap[exCur]){
+  if(!el) return;
+  if(!x||!hasRx(x)){ el.innerHTML=""; el._k=""; return; }
   const ords=ordenesRx(x);
   const key=x.id+"|"+JSON.stringify([["od","oi"].map(e=>RXI.map(k=>(x.rx&&x.rx[e]&&x.rx[e][k])??null)),ords.map(o=>[o.t.id,o.t.material,o.t.armazon,o.t.fechaEntrega])]);
-  if(key===distKey&&el.firstChild) return; /* no borra lo que se esté capturando */
-  distKey=key; distAj={};
+  if(key===el._k&&el.firstChild) return; /* no borra lo que se esté capturando */
+  el._k=key; const aj=distAj={};
   const optTxt=o=>`${o.m.t}${o.arm?" · "+o.arm:""}${o.t.fechaEntrega?" · entrega "+(fmtDMY(o.t.fechaEntrega)||o.t.fechaEntrega):""}`;
   const cols=k=>k==="todo"?["ESF","CIL","EJE","D.I.","ADD","ACO"]:k==="inter"?["ESF","CIL","EJE","ADD","D.I."]:["ESF","CIL","EJE","D.I."];
   const fila=(k,t,e)=>{ const l=e==="od"?"OD":"OS", r=distOjo(x.rx&&x.rx[e],k), td=(c,h="")=>`<td class="rxv"${c?` data-c="${c}"`:""}>${h}</td>`;
@@ -2867,15 +2873,15 @@ function renderDist(){
       ["od","oi"].map(e=>`<tr data-e="${e}"><th class="rxe">${e==="od"?"OD":"OS"}</th>${fila(k,t,e)}</tr>`).join("")+`</tbody></table>`+
       (ords.length?`<label>Orden<select data-o>${ord===""?'<option value="">— Elige la orden —</option>':""}${ords.map((o,i)=>`<option value="${i}"${ord===String(i)?" selected":""}>${esc(optTxt(o))}</option>`).join("")}<option value="x"${ord==="x"?" selected":""}>Otro: escribir material</option></select></label>`:"")+
       `<label>Material<input data-m value="${esc(m.mat)}" placeholder="Ej. Monofocal fotocromático verde" autocomplete="off"></label><label>Armazón<input data-ar value="${esc(m.arm)}" placeholder="Modelo; vacío = línea para anotarlo" autocomplete="off"></label><span class="small muted" data-om></span><span class="small muted" data-n role="status"></span>${prBtn("Imprimir",`data-p="${k}" aria-label="Imprimir ${t.toLowerCase()}"`)}</div>`; }).join("")+`</div>`;
-  const pinta=k=>{ const c=el.querySelector(`[data-k="${k}"]`), d=distDe(x,k), m=matDe(k,ords,x);
+  const pinta=k=>{ distAj=aj; const c=el.querySelector(`[data-k="${k}"]`), d=distDe(x,k), m=matDe(k,ords,x);
     if(k!=="todo") ["od","oi"].forEach(e=>["esf","cil","eje"].forEach(f=>{ c.querySelector(`[data-e="${e}"] [data-c="${f}"]`).innerHTML=pv(d.o[e].esf===undefined?null:d.o[e][f]); }));
     c.querySelector("[data-om]").textContent=m.orden?"La orden dice: "+m.orden.material:""; c.querySelector("[data-n]").textContent=[d.nota,d.listo?m.nota:""].filter(Boolean).join(" "); c.querySelector("[data-p]").disabled=!d.listo||m.falta; };
   Object.keys(DIST).forEach(pinta);
-  el.querySelectorAll("input[data-i]").forEach(i=>i.oninput=()=>{ const k=i.closest("[data-k]").dataset.k, e=i.closest("[data-e]").dataset.e; const a=(distAj[k][e]=distAj[k][e]||{}); a[i.dataset.i]=i.value.trim(); pinta(k); });
-  el.querySelectorAll("input[data-m]").forEach(i=>i.oninput=()=>{ const k=i.closest("[data-k]").dataset.k, a=distAj[k]; a.mat=i.value.trim(); if(a.ord===""&&a.mat){ a.ord="x"; i.closest("[data-k]").querySelector("[data-o]").value="x"; } pinta(k); });
-  el.querySelectorAll("select[data-o]").forEach(i=>i.onchange=()=>{ const c=i.closest("[data-k]"), k=c.dataset.k, a=distAj[k]; a.ord=i.value; a.mat=i.value===""||i.value==="x"?"":ords[+i.value].m.t; c.querySelector("[data-m]").value=a.mat; a.arm=i.value===""||i.value==="x"?"":ords[+i.value].arm; c.querySelector("[data-ar]").value=a.arm; pinta(k); });
-  el.querySelectorAll("input[data-ar]").forEach(i=>i.oninput=()=>{ const k=i.closest("[data-k]").dataset.k; distAj[k].arm=i.value.trim(); pinta(k); });
-  el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>printDist(b.dataset.p));
+  el.querySelectorAll("input[data-i]").forEach(i=>i.oninput=()=>{ const k=i.closest("[data-k]").dataset.k, e=i.closest("[data-e]").dataset.e; const a=(aj[k][e]=aj[k][e]||{}); a[i.dataset.i]=i.value.trim(); pinta(k); });
+  el.querySelectorAll("input[data-m]").forEach(i=>i.oninput=()=>{ const k=i.closest("[data-k]").dataset.k, a=aj[k]; a.mat=i.value.trim(); if(a.ord===""&&a.mat){ a.ord="x"; i.closest("[data-k]").querySelector("[data-o]").value="x"; } pinta(k); });
+  el.querySelectorAll("select[data-o]").forEach(i=>i.onchange=()=>{ const c=i.closest("[data-k]"), k=c.dataset.k, a=aj[k]; a.ord=i.value; a.mat=i.value===""||i.value==="x"?"":ords[+i.value].m.t; c.querySelector("[data-m]").value=a.mat; a.arm=i.value===""||i.value==="x"?"":ords[+i.value].arm; c.querySelector("[data-ar]").value=a.arm; pinta(k); });
+  el.querySelectorAll("input[data-ar]").forEach(i=>i.oninput=()=>{ const k=i.closest("[data-k]").dataset.k; aj[k].arm=i.value.trim(); pinta(k); });
+  el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ distAj=aj; printDist(b.dataset.p,x.id); });
 }
 /* En la impresión solo va: título, paciente, folio, fecha, graduación, material y armazón */
 function htmlDist(x,k){
@@ -2886,9 +2892,9 @@ function htmlDist(x,k){
     <table${k==="todo"?' class="todo"':""}><thead><tr><th></th>${C.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${[["od","OD"],["oi","OS"]].map(([e,l])=>`<tr><th>${l}</th>${C.map(([f])=>{ const v=val(e,f); return `<td${v.length>6?' class="s"':""}>${esc(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
     <div class="hz-m${mat.length>110?" xs":mat.length>66?" s":""}">Material: ${esc(mat)}</div><div class="hz-a${m.arm.length>46?" s":""}"><span>Armazón:</span>${m.arm?`<b>${esc(m.arm)}</b>`:"<i></i>"}</div>`;
 }
-function printDist(k){
-  const x=exCur&&expMap[exCur]; if(!x) return;
-  if(exDirty){ aviso("Guarda primero los cambios del expediente para imprimir esta receta.",true); return; }
+function printDist(k,id=exCur){
+  const x=id&&expMap[id]; if(!x) return;
+  if(exDirty&&id===exCur){ aviso("Guarda primero los cambios del expediente para imprimir esta receta.",true); return; }
   if(!distDe(x,k).listo||matDe(k,ordenesRx(x),x).falta) return;
   printDoc(DIST[k],htmlDist(x,k),{receta:true});
 }
@@ -3327,7 +3333,7 @@ function progRows(el,rows,empty){
 let rzT=null; window.addEventListener("resize",()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ renderDash(); renderNps(); },200); });
 
 /* ================= Agenda, POS e Inventario (pos.js) ================= */
-const POS=window.odvPosInit&&sb?odvPosInit({$,esc,money,norm,ask,aviso,showTab:k=>showTab(k),openExp:id=>openExp(id),ymdOf,fmtDMY,telOf,cleanPhone,printDoc,prTable,sb,DB,refreshAll,expList:()=>expList,expMap:()=>expMap,exCur:()=>exCur,rol:()=>current&&current.rol,quien:()=>quien(),editaAgenda:()=>!!current&&["Administrador","Gerente","Recepción / Ventas","Optometrista"].includes(current.rol)}):null;
+const POS=window.odvPosInit&&sb?odvPosInit({$,esc,money,norm,ask,aviso,showTab:k=>showTab(k),openExp:id=>openExp(id),ymdOf,fmtDMY,telOf,cleanPhone,printDoc,prTable,sb,DB,refreshAll,expList:()=>expList,expMap:()=>expMap,exCur:()=>exCur,rol:()=>current&&current.rol,quien:()=>quien(),printExp:id=>printExp(id),printExpLista:()=>printExpLista(),recetas:(el,x)=>renderDist(el,x),msgEntrega:r=>buildMsgT("entrega",r,readOpts()),marcaEntrega:(x,f)=>{ const tel=telOf(x); if(tel&&f) ctSave(tel,d=>{ d.env["entrega|"+(x.folio||x.id)+"~"+f]={f:new Date().toISOString(),por:quien(),tpl:"entrega",n:nom(x)}; }); },editaAgenda:()=>!!current&&["Administrador","Gerente","Recepción / Ventas","Optometrista"].includes(current.rol)}):null;
 
 /* ================= Pestañas ================= */
 function showTab(k){
