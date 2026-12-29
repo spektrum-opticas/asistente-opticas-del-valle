@@ -470,10 +470,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .nt p{margin:5pt 0}.nt-c{text-align:center}.nt-fo{text-align:center;font-size:16pt;font-weight:900}
   .nt-f{display:flex;justify-content:space-between;gap:8pt;break-inside:avoid;padding:1pt 0}.nt-f span:last-child{text-align:right;white-space:nowrap}.nt-f.g{font-size:14pt;font-weight:900;border-top:1.5pt solid #000;margin-top:3pt}
   .nt-l{border-block:1pt dashed #000;padding:4pt 0;margin:5pt 0}.nt-l>div{overflow-wrap:anywhere}
+  .nt table.nt-it,.nt table.nt-rx{width:100%;border-collapse:collapse;margin:5pt 0}.nt-it th,.nt-it td{border-bottom:.75pt solid #000;padding:3pt 4pt;text-align:left;vertical-align:top}.nt-it th:nth-child(n+3),.nt-it td:nth-child(n+3){text-align:right;white-space:nowrap}
+  .nt-rx th,.nt-rx td{border:1pt solid #000;text-align:center;padding:3pt 1pt;height:16pt}.nt-en{display:flex;gap:6pt;align-items:flex-end;padding:3pt 0;break-inside:avoid;font-size:12pt}.nt-en span{white-space:nowrap}.nt-li{flex:1;max-width:70mm;border-bottom:1pt solid #000;height:16pt}
+  .nt-bl{break-inside:avoid}.nt .nt-ac{margin-top:10pt;font-weight:700}.nt-fi{border-bottom:1pt solid #000;height:17mm;max-width:80mm;margin:0 auto 3pt}
   .nt-pr{border:2pt solid #000;text-align:center;font-weight:900;font-size:13pt;padding:3pt;margin:4pt 0}.nt .nt-ch{display:none}
 }
 @media print and (max-width:120mm){ #printArea.nt{font-weight:600;font-size:calc(100vw/74*3.7)!important} .nt .nt-gr{display:none}.nt .nt-ch{display:block}.nt .nt-ch .nt-f{border-bottom:.5pt dotted #000}.nt .nt-ch .nt-f span:first-child{overflow-wrap:anywhere;min-width:0}
-  .nt h2{font-size:calc(100vw/74*5)!important}.nt h3{font-size:calc(100vw/74*4.2)}.nt-fo{font-size:calc(100vw/74*6.2)}.nt-f.g{font-size:calc(100vw/74*5)}.nt-pr{font-size:calc(100vw/74*4.6)} }
+  .nt h2{font-size:calc(100vw/74*5)!important}.nt h3{font-size:calc(100vw/74*4.2)}.nt-fo{font-size:calc(100vw/74*6.2)}.nt-f.g{font-size:calc(100vw/74*5)}.nt-pr{font-size:calc(100vw/74*4.6)}.nt-en{font-size:calc(100vw/74*4)}.nt-rx{font-size:calc(100vw/74*3.3)} }
 @page{size:letter;margin:12mm}
 @media print{
   :root,:root[data-theme="dark"]{color-scheme:light!important}
@@ -3150,7 +3153,7 @@ function printDoc(titulo,html,{sub="",landscape=false,unaHoja=false,receta=false
     `<div class="pr-head">${logo}<div class="pr-brand"><b>Ópticas del Valle</b><span>Blvd. Atlixco 3507, Local 18, Reserva Territorial Atlixcayotl, Puebla 72197 · WhatsApp 221 110 8551</span></div>
     <div class="pr-meta"><b>${esc(titulo)}</b>${sub?`<span>${esc(sub)}</span>`:""}<span>Impreso el ${esc(fmtDate(new Date().toISOString()))} · ${esc(quien())}</span></div></div>`+html;
   pa.className=receta?"tk":nota?"nt":"";
-  if(nota) pa.innerHTML=`<style>@page{size:auto;margin:4mm}</style><div class="nt-hd">${logo}<div><b>Ópticas del Valle</b><br>Blvd. Atlixco 3507, Local 18, Puebla<br>WhatsApp 221 110 8551</div></div><h2>${esc(titulo)}</h2>${html}`;
+  if(nota) pa.innerHTML=`<style>@page{size:auto;margin:4mm}</style><div class="nt-hd">${logo}<div><b>Ópticas del Valle</b><br>Blvd. Atlixco 3507, Local 18, Reserva Territorial Atlixcáyotl, Puebla 72197<br>WhatsApp 221 110 8551</div></div><h2>${esc(titulo)}</h2>${html}`;
   /* size:auto = el papel de la impresora que se elija al imprimir */
   if(receta) pa.innerHTML=`<style>@page{size:auto;margin:3mm}</style><div class="hz"><div class="hz-h">${logo}<b>${esc(titulo)}</b></div>${html}</div>`;
   document.body.classList.add("printing");

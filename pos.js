@@ -227,9 +227,28 @@ function pNota(c,n){
 /* ---- Impresión: ticket o carta según la impresora ---- */
 const tk=(t,html,n)=>printDoc(t,`${n&&n.prueba?'<div class="nt-pr">PRÁCTICA · SIN VALOR</div>':""}${html}`,{nota:true});
 const fila=(a,b,c="")=>`<div class="nt-f ${c}"><span>${a}</span><span>${b}</span></div>`;
-const cab=n=>`<p><b>${esc(n.nombre)}</b>${n.expFolio?`<br>Expediente ${esc(n.expFolio)}`:""}${n.telefono?`<br>Tel. ${esc(n.telefono)}`:""}${n.convenio?`<br>Convenio: ${esc(n.convenio)}`:""}</p>`;
-function impNota(n){ tk("Nota de venta",`<div class="nt-fo">${esc(n.folio)}</div><p class="nt-c">${esc(fmtDMY(n.fecha))} · ${esc(hora(n.creado))}</p>${n.estado==="Cancelada"?'<div class="nt-pr">CANCELADA</div>':""}${cab(n)}<div class="nt-l">${n.items.map(i=>`<div>${i.cant} × ${esc(ln(i).slice(0,150))}</div>${fila(`${$m(i.precio)} c/u`,$m(i.importe))}`).join("")}</div>${n.armazonCliente?`<p>Armazón: ${esc(n.armazonCliente)}</p>`:""}
-  ${fila("Subtotal",$m(n.subtotal))}${n.descuento?fila("Descuento"+(n.promo||n.cupon?`<br><small>${esc([n.promo,n.cupon].filter(Boolean).join(" + "))}</small>`:""),"−"+$m(n.descuento)):""}${fila("TOTAL",$m(n.total),"g")}${n.pagos.map(g=>fila(`${esc(g.forma)} ${esc(fmtDMY(g.fecha))}`,$m(g.monto))).join("")}${(n.ajustes||[]).filter(a=>a.reembolso>0).map(a=>fila(`Devuelto ${esc(a.folio)} ${esc(fmtDMY(a.dia))}`,"−"+$m(a.reembolso))).join("")}${fila("SALDO",$m(n.saldo),"g")}${n.fechaEntrega?`<p>Fecha de entrega: <b>${esc(fmtDMY(n.fechaEntrega))}</b></p>`:""}${n.notas?`<p>${esc(n.notas)}</p>`:""}<p class="nt-c">Atendió: ${esc(n.por)}<br>¡Gracias por tu compra!</p>`,n); }
+const cab=n=>`<p><b>${esc(n.nombre)}</b>${n.expFolio&&!n.prueba?`<br>Expediente ${esc(n.expFolio)}`:""}${n.telefono?`<br>Tel. ${esc(n.telefono)}`:""}${n.convenio?`<br>Convenio: ${esc(n.convenio)}`:""}</p>`;
+/* Fecha de entrega prometida: al llegar el trabajo, fechaEntrega pasa a ser el día en que llegó */
+const promesa=n=>(n.lab&&n.lab.recibido?n.lab.entregaPrevia:n.fechaEntrega)||"";
+/* Graduación vigente el día de la nota; null = sale el cuadro vacío para anotarla */
+function rxNota(n){
+  const x=!n.prueba&&A.expMap()[n.expId], hay=r=>r&&["od","oi"].some(e=>r[e]&&Object.values(r[e]).some(v=>v!==null&&v!==undefined&&v!=="")); if(!x) return null;
+  const v=(x.visitas||[]).filter(v=>v.fechaConsulta&&v.fechaConsulta<=n.fecha&&hay(v.rx)).sort((a,b)=>a.fechaConsulta<b.fechaConsulta?1:-1)[0];
+  if(x.fechaConsulta&&x.fechaConsulta<=n.fecha&&hay(x.rx)&&(!v||x.fechaConsulta>=v.fechaConsulta)) return {rx:x.rx,f:x.fechaConsulta};
+  return v?{rx:v.rx,f:v.fechaConsulta}:!x.fechaConsulta&&hay(x.rx)?{rx:x.rx,f:""}:null;
+}
+function impNota(n){
+  const r=rxNota(n), linea='<i class="nt-li"></i>', C=[["esf","ESF"],["cil","CIL"],["eje","EJE"],["di","D.I."],["add","ADD"],["aco","ACO"]], formas=[...new Set(n.pagos.map(g=>g.forma))].join(" y ");
+  tk("Nota de venta",`<div class="nt-fo">${esc(n.folio)}</div><p class="nt-c">${esc(fmtDMY(n.fecha))} · ${esc(hora(n.creado))} · Atendió: ${esc(n.por)}</p>${n.estado==="Cancelada"?'<div class="nt-pr">CANCELADA</div>':""}${cab(n)}
+  <table class="nt-gr nt-it"><thead><tr><th>Cant.</th><th>Artículo</th><th>Precio</th><th>Importe</th></tr></thead><tbody>${n.items.map(i=>`<tr><td>${i.cant}</td><td>${esc(ln(i))}</td><td>${$m(i.precio)}</td><td>${$m(i.importe)}</td></tr>`).join("")}</tbody></table>
+  <div class="nt-ch nt-l">${n.items.map(i=>`<div>${i.cant} × ${esc(ln(i).slice(0,150))}</div>${fila(`${$m(i.precio)} c/u`,$m(i.importe))}`).join("")}</div>${n.armazonCliente?`<p>Armazón del paciente: ${esc(n.armazonCliente)}</p>`:""}
+  <div class="nt-su">${fila("Subtotal",$m(n.subtotal))}${n.descuento?fila("Descuento"+(n.promo||n.cupon?` · ${esc([n.promo,n.cupon].filter(Boolean).join(" + "))}`:""),"−"+$m(n.descuento)):""}${fila("TOTAL",$m(n.total),"g")}${fila("Pagado",$m(n.pagado))}${fila("SALDO",$m(n.saldo),"g")}</div>
+  <div class="nt-en"><span>Fecha de entrega:</span>${promesa(n)?`<b>${esc(fmtDMY(promesa(n)))}</b>`:linea}</div><div class="nt-en"><span>Forma de pago:</span>${formas?`<b>${esc(formas)}</b>`:linea}</div>
+  ${n.pagos.length?`<h3>Pagos</h3>${n.pagos.map(g=>fila(`${esc(g.folio)} · ${esc(fmtDMY(g.fecha))} · ${esc(g.forma)}${g.ref?" · "+esc(g.ref):""}`,$m(g.monto))).join("")}`:""}${(n.ajustes||[]).filter(a=>a.reembolso>0).map(a=>fila(`Devuelto ${esc(a.folio)} · ${esc(fmtDMY(a.dia))}`,"−"+$m(a.reembolso))).join("")}
+  <div class="nt-bl"><h3>Graduación (RX total)${r&&r.f?` · consulta ${esc(fmtDMY(r.f))}`:""}</h3><table class="nt-rx"><thead><tr><th></th>${C.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${[["od","OD"],["oi","OS"]].map(([e,t])=>`<tr><th>${t}</th>${C.map(([k])=>`<td>${r?esc(String((r.rx[e]||{})[k]??"")||"—"):"&nbsp;"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  ${n.notas?`<p>Notas: ${esc(n.notas)}</p>`:""}
+  <div class="nt-bl"><p class="nt-ac">Acepto la compra descrita en esta nota y estoy de acuerdo con las políticas de la tienda.</p><div class="nt-fi"></div><p class="nt-c"><b>${esc(n.nombre)}</b><br>Nombre y firma del paciente</p></div><p class="nt-c">¡Gracias por tu compra!</p>`,n);
+}
 function impPago(n,i){ const g=n.pagos[i], ac=n.pagos.slice(0,i+1).reduce((a,x)=>a+ +x.monto,0); tk("Nota de pago",`<div class="nt-fo">${esc(g.folio)}</div><p class="nt-c">${esc(fmtDMY(g.fecha))} · ${esc(hora(g.creado))}</p>${g.devuelto?'<div class="nt-pr">DEVUELTO</div>':""}${cab(n)}${fila("Nota de venta",esc(n.folio))}${fila("Forma de pago",esc(g.forma))}${g.ref?fila("Referencia",esc(g.ref)):""}${fila("PAGÓ",$m(g.monto),"g")}${fila("Total de la nota",$m(n.total))}${fila("Pagado a la fecha",$m(ac))}${fila("SALDO",$m(Math.max(0,n.total-ac)),"g")}<p class="nt-c">Recibió: ${esc(g.por)}</p>`,n); }
 
 /* ================= Trabajos: laboratorio, aviso y entrega ================= */
