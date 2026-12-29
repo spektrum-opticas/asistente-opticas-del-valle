@@ -194,10 +194,60 @@ const ESC={
   navidad(g,w,h,t){ colina(g,w,h,h*.93,7,2,"#dcecf7"); pino(g,w*.68,h*.96,h*.5,"#17593f",true); pino(g,w*.96,h*.96,h*.56,"#17593f",true); const x=w*.83,a=h*.86,y=h*.98; pino(g,x,y,a,"#2d9160",false); dib(g,"estrella","#ffd34d",x,y-a*1.0,10+Math.sin(t*3),0); for(let i=0;i<13;i++){ const f=i%3,by=y-a*(.13+f*.25),an=a*(.3-f*.08),px=x+(az(i,2)-.5)*2*an*.75; g.fillStyle=["#ff5c5c","#ffd34d","#7fd0ff","#ffffff"][i%4]; g.globalAlpha=.55+.45*Math.sin(t*3+i*1.9); circ(g,px,by-a*.05*az(i,5),3.2); } g.globalAlpha=1; }
 };
 
+/* ===== Melodías =====
+   Tradicionales o clásicas de dominio público, y originales de esta app. Cada nota: letra, # o b, octava : tiempos. "-" es silencio.
+   [pulsos por minuto, compás, notas] */
+const JOY="E5:1 E5:1 F5:1 G5:1 | G5:1 F5:1 E5:1 D5:1 | C5:1 C5:1 D5:1 E5:1 | E5:1.5 D5:.5 D5:2 | E5:1 E5:1 F5:1 G5:1 | G5:1 F5:1 E5:1 D5:1 | C5:1 C5:1 D5:1 E5:1 | D5:1.5 C5:.5 C5:2";
+const MEL={
+  primavera:[96,4,"-:3.5 E5:.5 | G#5:.5 G#5:.5 G#5:.5 F#5:.25 E5:.25 B5:1.5 B5:.25 A5:.25 | G#5:.5 G#5:.5 G#5:.5 F#5:.25 E5:.25 B5:1.5 B5:.25 A5:.25 | G#5:.5 A5:.25 B5:.25 A5:.5 G#5:.5 F#5:.5 D#5:.5 B4:.5 E5:.5 | G#5:.5 G#5:.5 G#5:.5 F#5:.25 E5:.25 B5:1.5 B5:.25 A5:.25 | G#5:.5 G#5:.5 G#5:.5 F#5:.25 E5:.25 B5:1.5 B5:.25 A5:.25 | G#5:.5 A5:.25 B5:.25 A5:.5 G#5:.5 F#5:.5 D#5:.5 E5:1"],
+  verano:[112,4,"G5:.5 E5:.5 G5:1 A5:.5 G5:.5 E5:1 | F5:.5 D5:.5 F5:1 G5:.5 F5:.5 D5:1 | E5:.5 C5:.5 E5:.5 G5:.5 C6:1 B5:.5 A5:.5 | G5:3 -:1 | G5:.5 E5:.5 G5:1 A5:.5 G5:.5 E5:1 | F5:.5 D5:.5 F5:1 G5:.5 F5:.5 D5:1 | E5:.5 G5:.5 F5:.5 E5:.5 D5:1 B4:1 | C5:3 -:1"],
+  otono:[84,3,"A4:1 C5:1 E5:1 | D5:2 C5:1 | B4:1 D5:1 F5:1 | E5:3 | F5:1 E5:1 D5:1 | C5:2 A4:1 | B4:1 C5:1 D5:1 | E5:3 | A5:1 G5:1 E5:1 | F5:2 D5:1 | G5:1 F5:1 D5:1 | E5:3 | F5:1 E5:1 D5:1 | C5:1 B4:1 E5:1 | A4:3 | -:3"],
+  invierno:[108,3,"E5:1 G5:1 C6:1 | B5:2 G5:1 | A5:1 F5:1 A5:1 | G5:3 | E5:1 G5:1 E5:1 | D5:2 A5:1 | G5:1 F5:1 D5:1 | E5:3 | E5:1 G5:1 C6:1 | B5:2 G5:1 | A5:1 B5:1 C6:1 | D6:3 | C6:1 A5:1 F5:1 | G5:1 E5:1 D5:1 | C5:3 | -:3"],
+  finanio:[92,4,"-:3 C5:1 | F5:1.5 F5:.5 F5:1 A5:1 | G5:1.5 F5:.5 G5:1 A5:1 | F5:1.5 F5:.5 A5:1 C6:1 | D6:3 D6:1 | C6:1.5 A5:.5 A5:1 F5:1 | G5:1.5 F5:.5 G5:1 A5:1 | F5:1.5 D5:.5 D5:1 C5:1 | F5:3 D6:1 | C6:1.5 A5:.5 A5:1 F5:1 | G5:1.5 F5:.5 G5:1 D6:1 | C6:1.5 A5:.5 A5:1 C6:1 | D6:3 D6:1 | C6:1.5 A5:.5 A5:1 F5:1 | G5:1.5 F5:.5 G5:1 A5:1 | F5:1.5 D5:.5 D5:1 C5:1 | F5:4"],
+  alegria:[116,4,JOY+" | D5:1 D5:1 E5:1 C5:1 | D5:1 E5:.5 F5:.5 E5:1 C5:1 | D5:1 E5:.5 F5:.5 E5:1 D5:1 | C5:1 D5:1 G4:2 | "+JOY.slice(JOY.lastIndexOf("| E5:1 E5:1 F5:1")+2)],
+  reyes:[132,3,"B5:2 A5:1 | G5:2 E5:1 | F#5:1 G5:1 F#5:1 | E5:3 | B5:2 A5:1 | G5:2 E5:1 | F#5:1 G5:1 F#5:1 | E5:3 | G5:2 G5:1 | A5:2 A5:1 | B5:2 B5:1 | D6:1 C6:1 B5:1 | A5:1 B5:1 A5:1 | G5:2 F#5:1 | E5:3 | -:3"],
+  calma:[72,4,"G4:1 C5:1 E5:1 D5:1 | C5:2 A4:2 | F4:1 A4:1 C5:1 B4:1 | G4:3 -:1 | G4:1 C5:1 E5:1 G5:1 | F5:2 D5:2 | E5:1 D5:1 C5:1 B4:1 | C5:3 -:1"],
+  marcha:[104,4,"G4:.75 G4:.25 C5:1 C5:1 D5:1 | E5:1.5 D5:.5 C5:2 | F5:.75 E5:.25 D5:1 G5:1 F5:1 | E5:3 G4:1 | A4:.75 B4:.25 C5:1 E5:1 G5:1 | F5:1.5 E5:.5 D5:2 | G5:1 F5:.5 E5:.5 D5:1 B4:1 | C5:3 -:1"],
+  amor:[80,4,"F#5:2 E5:2 | D5:2 C#5:2 | B4:2 A4:2 | B4:2 C#5:2 | F#5:1 D5:1 E5:1 C#5:1 | D5:1 B4:1 C#5:1 A4:1 | B4:1 G4:1 A4:1 F#4:1 | B4:1 G4:1 A4:1 C#5:1 | D5:4"],
+  jesus:[66,3,"-:.333 G4:.333 A4:.334 B4:.333 D5:.333 C5:.334 C5:.333 E5:.333 D5:.334 | D5:.333 G5:.333 F#5:.334 G5:.333 D5:.333 B4:.334 G4:.333 A4:.333 B4:.334 | C5:.333 D5:.333 E5:.334 D5:.333 C5:.333 B4:.334 A4:.333 B4:.333 G4:.334 | F#4:.333 G4:.333 A4:.334 D4:.333 F#4:.333 A4:.334 C5:.333 B4:.333 A4:.334 | B4:.333 G4:.333 A4:.334 B4:.333 D5:.333 C5:.334 C5:.333 E5:.333 D5:.334 | D5:.333 G5:.333 F#5:.334 G5:.333 D5:.333 B4:.334 G4:.333 A4:.333 B4:.334 | G4:3"],
+  estrellita:[104,4,"C5:1 C5:1 G5:1 G5:1 | A5:1 A5:1 G5:2 | F5:1 F5:1 E5:1 E5:1 | D5:1 D5:1 C5:2 | G5:1 G5:1 F5:1 F5:1 | E5:1 E5:1 D5:2 | G5:1 G5:1 F5:1 F5:1 | E5:1 E5:1 D5:2 | C5:1 C5:1 G5:1 G5:1 | A5:1 A5:1 G5:2 | F5:1 F5:1 E5:1 E5:1 | D5:1 D5:1 C5:2"],
+  son:[168,3,"G4:.5 C5:.5 E5:.5 G5:1 E5:.5 | F5:.5 E5:.5 D5:.5 B4:1.5 | G4:.5 B4:.5 D5:.5 F5:1 D5:.5 | E5:.5 D5:.5 C5:.5 G4:1.5 | A5:.5 G5:.5 F5:.5 A5:1 F5:.5 | G5:.5 F5:.5 E5:.5 C5:1.5 | D5:.5 E5:.5 F5:.5 B4:.5 C5:.5 D5:.5 | C5:1.5 C5:1.5 | G5:.5 G5:.5 E5:.5 G5:1.5 | F5:.5 F5:.5 D5:.5 F5:1.5 | E5:.5 F5:.5 G5:.5 D5:.5 E5:.5 B4:.5 | C5:2 -:1"],
+  cuna:[76,3,"-:2 E5:.5 E5:.5 | G5:2 E5:.5 E5:.5 | G5:2 E5:.5 G5:.5 | C6:1 B5:1.5 A5:.5 | A5:1 G5:1 D5:.5 E5:.5 | F5:1 D5:1 D5:.5 E5:.5 | F5:2 D5:.5 F5:.5 | B5:.5 A5:.5 G5:1 B5:1 | C6:2 C5:.5 C5:.5 | C6:2 A5:.5 F5:.5 | G5:2 E5:.5 C5:.5 | F5:1 G5:1 A5:1 | G5:2 C5:.5 C5:.5 | C6:2 A5:.5 F5:.5 | G5:2 E5:.5 C5:.5 | F5:1 E5:1 D5:1 | C5:3"],
+  minueto:[116,3,"D5:1 G4:.5 A4:.5 B4:.5 C5:.5 | D5:1 G4:1 G4:1 | E5:1 C5:.5 D5:.5 E5:.5 F#5:.5 | G5:1 G4:1 G4:1 | C5:1 D5:.5 C5:.5 B4:.5 A4:.5 | B4:1 C5:.5 B4:.5 A4:.5 G4:.5 | F#4:1 G4:.5 A4:.5 B4:.5 G4:.5 | A4:3 | D5:1 G4:.5 A4:.5 B4:.5 C5:.5 | D5:1 G4:1 G4:1 | E5:1 C5:.5 D5:.5 E5:.5 F#5:.5 | G5:1 G4:1 G4:1 | C5:1 D5:.5 C5:.5 B4:.5 A4:.5 | B4:1 C5:.5 B4:.5 A4:.5 G4:.5 | A4:1 B4:.5 A4:.5 G4:.5 F#4:.5 | G4:3"],
+  companero:[132,3,"-:2.5 C5:.5 | E5:1 E5:.5 E5:.5 D5:.5 E5:.5 | F5:1.5 E5:1 E5:.5 | D5:1 D5:.5 D5:.5 C5:.5 D5:.5 | E5:1.5 C5:1 C5:.5 | E5:1 E5:.5 E5:.5 D5:.5 E5:.5 | F5:1.5 A5:1 A5:.5 | G5:.5 G5:.5 G5:.5 F5:1 D5:.5 | C5:3"],
+  martinillo:[108,4,"C5:1 D5:1 E5:1 C5:1 | C5:1 D5:1 E5:1 C5:1 | E5:1 F5:1 G5:2 | E5:1 F5:1 G5:2 | G5:.5 A5:.5 G5:.5 F5:.5 E5:1 C5:1 | G5:.5 A5:.5 G5:.5 F5:.5 E5:1 C5:1 | C5:1 G4:1 C5:2 | C5:1 G4:1 C5:2"],
+  montana:[108,4,"B4:.5 C#5:.5 D5:.5 E5:.5 F#5:.5 D5:.5 F#5:1 | F5:.5 C#5:.5 F5:1 E5:.5 C5:.5 E5:1 | B4:.5 C#5:.5 D5:.5 E5:.5 F#5:.5 D5:.5 F#5:.5 B5:.5 | A5:.5 F#5:.5 D5:.5 F#5:.5 A5:2 | B4:.5 C#5:.5 D5:.5 E5:.5 F#5:.5 D5:.5 F#5:1 | F5:.5 C#5:.5 F5:1 E5:.5 C5:.5 E5:1 | B4:.5 C#5:.5 D5:.5 E5:.5 F#5:.5 D5:.5 F#5:.5 B5:.5 | B4:4"],
+  muertos:[88,3,"E5:1 A5:1 G5:1 | F5:2 E5:1 | D5:1 F5:1 E5:1 | C5:3 | B4:1 D5:1 F5:1 | E5:2 C5:1 | B4:1 C5:1 D5:1 | E5:3 | E5:1 A5:1 B5:1 | C6:2 A5:1 | G5:1 F5:1 D5:1 | E5:3 | F5:1 E5:1 D5:1 | C5:1 B4:1 G#4:1 | A4:3 | -:3"],
+  cucaracha:[126,4,"-:2.5 C5:.5 C5:.5 C5:.5 | F5:1.5 A5:1 C5:.5 C5:.5 C5:.5 | F5:1.5 A5:2.5 | F5:1 F5:.5 E5:.5 E5:.5 D5:.5 D5:1 | C5:2.5 C5:.5 C5:.5 C5:.5 | E5:1.5 G5:1 C5:.5 C5:.5 C5:.5 | E5:1.5 G5:2.5 | C6:1 D6:.5 C6:.5 Bb5:.5 A5:.5 G5:1 | F5:3 -:1"],
+  cascabel:[152,4,"E5:1 E5:1 E5:2 | E5:1 E5:1 E5:2 | E5:1 G5:1 C5:1.5 D5:.5 | E5:4 | F5:1 F5:1 F5:1.5 F5:.5 | F5:1 E5:1 E5:1 E5:.5 E5:.5 | E5:1 D5:1 D5:1 E5:1 | D5:2 G5:2 | E5:1 E5:1 E5:2 | E5:1 E5:1 E5:2 | E5:1 G5:1 C5:1.5 D5:.5 | E5:4 | F5:1 F5:1 F5:1.5 F5:.5 | F5:1 E5:1 E5:1 E5:.5 E5:.5 | G5:1 G5:1 F5:1 D5:1 | C5:4"],
+  nochedepaz:[84,3,"G4:1.5 A4:.5 G4:1 | E4:3 | G4:1.5 A4:.5 G4:1 | E4:3 | D5:2 D5:1 | B4:3 | C5:2 C5:1 | G4:3 | A4:2 A4:1 | C5:1.5 B4:.5 A4:1 | G4:1.5 A4:.5 G4:1 | E4:3 | A4:2 A4:1 | C5:1.5 B4:.5 A4:1 | G4:1.5 A4:.5 G4:1 | E4:3 | D5:2 D5:1 | F5:1.5 D5:.5 B4:1 | C5:3 | E5:3 | C5:1.5 G4:.5 E4:1 | G4:1.5 F4:.5 D4:1 | C4:3"]
+};
+/* Las que no aparecen aquí usan la melodía de su mismo nombre */
+const TOCA={anionuevo:"alegria",candelaria:"calma",constitucion:"marcha",bandera:"marcha",juarez:"marcha",mujer:"amor",optometria:"verano",vista:"verano",santa:"jesus",pascua:"alegria",nino:"estrellita",trabajo:"marcha",puebla:"son",patrias:"son",madres:"cuna",maestro:"minueto",padre:"companero",clases:"martinillo",halloween:"montana",buenfin:"alegria",revolucion:"cucaracha",guadalupe:"calma",posadas:"cascabel",navidad:"nochedepaz"};
+const melodia=k=>MEL[TOCA[k]||k];
+const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const hz=n=>{ const m=/^([A-G])([#b]?)(\d)$/.exec(n); return 440*2**((SEMI[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)+(+m[3]+1)*12-69)/12); };
+const VOL=.07, PAUSA=25; /* volumen bajito; segundos de silencio entre repeticiones */
+let ac=null, pista=null;
+function nota(a,out,f,t,d){ const l=Math.min(2.6,.7+d*1.1); for(const [m,v] of [[1,1],[2,.28],[4.02,.09]]){ const o=a.createOscillator(),g=a.createGain(); o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.012); g.gain.exponentialRampToValueAtTime(.0008,t+l/Math.sqrt(m)); o.connect(g); g.connect(out); o.start(t); o.stop(t+l+.05); } }
+function programa(a,k,ini){ const [bpm,,txt]=melodia(k),s=60/bpm,sal=a.createGain(); sal.gain.value=VOL; sal.connect(a.destination); let t=ini;
+  for(const x of txt.split(/[\s|]+/)){ const [n,b]=x.split(":"),d=+b*s; if(n!=="-") nota(a,sal,hz(n),t,d); t+=d; } return {k,sal,fin:t+2}; }
+function calla(){ if(!pista) return; const p=pista; pista=null; if(p.sal&&ac){ p.sal.gain.setTargetAtTime(0,ac.currentTime,.12); setTimeout(()=>p.sal.disconnect(),900); } }
+/* Decide si debe sonar. El navegador solo deja sonar después del primer toque o tecla en la app */
+function musica(){
+  const m=vig().mus; if(!fondo||m==="no"||document.hidden){ if(m==="no") calla(); if(ac&&document.hidden) ac.suspend(); return; }
+  if(!ac){ if(!(navigator.userActivation?navigator.userActivation.hasBeenActive:tocado)) return; const C=window.AudioContext||window.webkitAudioContext; if(!C) return; ac=new C(); }
+  if(ac.state!=="running"){ ac.resume().then(()=>{ if(ac.state==="running") musica(); }).catch(()=>{}); return; }
+  if(pista&&pista.k!==id) calla();
+  if(!pista) pista=programa(ac,id,ac.currentTime+.15);
+  else if(m==="siempre"&&ac.currentTime>pista.fin+PAUSA) pista=programa(ac,id,ac.currentTime+.15);
+}
+let tocado=false; for(const e of ["pointerup","keydown"]) addEventListener(e,()=>{ tocado=true; if(!ac||ac.state!=="running") musica(); },true);
+
 /* ===== Motor ===== */
 const quieto=matchMedia("(prefers-reduced-motion:reduce)");
 /* cfg es lo que el Administrador aplicó para todos; bor es lo que está probando y aún no aplica */
-const limpia=c=>({tema:c&&Object.hasOwn(TEMAS,c.tema)?c.tema:null,anim:!(c&&c.anim===false),oculto:(c&&typeof c.oculto==="string"&&c.oculto)||null});
+const limpia=c=>({tema:c&&Object.hasOwn(TEMAS,c.tema)?c.tema:null,anim:!(c&&c.anim===false),mus:c&&["abrir","siempre"].includes(c.mus)?c.mus:"no",oculto:(c&&typeof c.oculto==="string"&&c.oculto)||null});
 let cfg=limpia((()=>{ try{ return JSON.parse(lee("odv-temporada")); }catch(e){ return null; } })()), bor=null, admin=false, guardando=false, aviso="";
 let T=null, id=null, anim=cfg.anim, fondo,letrero,cvL,sel, pz=[],pl=[], W=0,H=0,w=0,h=0,dpr=1, prev=0, raf=0;
 const esOscuro=()=>{ const a=document.documentElement.getAttribute("data-theme"); return a?a==="dark":matchMedia("(prefers-color-scheme:dark)").matches; };
@@ -263,7 +313,7 @@ function aplica(){
   const oc=vig().oculto===llave(), antes=letrero.hidden; letrero.hidden=oc; letrero.querySelector("button").hidden=!admin;
   if(otro||!letrero.dataset.ok){ letrero.dataset.ok="1"; letrero.querySelector("h2").textContent=T.t; letrero.querySelector("p").textContent=T.m; W=w=0; arranca(); }
   else if(otraAn||oc!==antes) arranca();
-  pintaMenu();
+  musica(); pintaMenu();
 }
 function cambia(c){ bor={...vig(),...c}; if(JSON.stringify(bor)===JSON.stringify(cfg)) bor=null; aviso=""; aplica(); }
 async function guarda(){
@@ -276,6 +326,7 @@ let sec=null;
 function pintaMenu(){
   if(!sec) return; sec.hidden=!admin; if(!admin) return;
   const v=vig(); sec.querySelectorAll("[data-an]").forEach(b=>b.setAttribute("aria-checked",String((b.dataset.an==="si")===v.anim)));
+  sec.querySelectorAll("[data-mu]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.mu===v.mus)));
   sel.value=v.tema||""; const oc=v.oculto===llave(); sec.querySelector("#estVer").textContent=oc?"Mostrar el mensaje":"Ocultar el mensaje de esta fecha";
   sec.querySelector("#estGuardar").hidden=sec.querySelector("#estDescartar").hidden=!bor; sec.querySelector("#estGuardar").disabled=guardando;
   sec.querySelector("#estNota").textContent=aviso||(bor?"Vista previa: por ahora solo la ves tú.":cfg.tema?`Fijo en todos los equipos: ${TEMAS[cfg.tema].n}. No cambia solo hasta que elijas Automático.`:"Automático en todos los equipos, según la fecha.");
@@ -287,8 +338,9 @@ function monta(){
   cvL=letrero.querySelector("canvas"); document.querySelector(".wrap").prepend(letrero);
   letrero.querySelector("button").onclick=()=>{ if(!admin) return; cambia({oculto:llave()}); const m=document.getElementById("userMenu"); if(m) setTimeout(()=>{ m.hidden=false; },0); };
   sec=document.createElement("div"); sec.className="menu-sec"; sec.id="estMenu"; sec.hidden=true;
-  sec.innerHTML='<span class="label">Decoración en todos los equipos</span><div class="theme" role="radiogroup" aria-label="Animación"><button type="button" role="radio" data-an="si">Con animación</button><button type="button" role="radio" data-an="no">Sin animación</button></div><label class="small muted" for="estSel">Temporada</label><select id="estSel"></select><button class="btn ghost sm" type="button" id="estVer"></button><span class="small muted" id="estNota" role="status"></span><button class="btn sm" type="button" id="estGuardar">Aplicar en todos los equipos</button><button class="btn ghost sm" type="button" id="estDescartar">Descartar</button>';
+  sec.innerHTML='<span class="label">Decoración en todos los equipos</span><div class="theme" role="radiogroup" aria-label="Animación"><button type="button" role="radio" data-an="si">Con animación</button><button type="button" role="radio" data-an="no">Sin animación</button></div><span class="small muted">Melodía bajita</span><div class="theme" role="radiogroup" aria-label="Melodía"><button type="button" role="radio" data-mu="no">Sin</button><button type="button" role="radio" data-mu="abrir">Al abrir</button><button type="button" role="radio" data-mu="siempre">Continua</button></div><label class="small muted" for="estSel">Temporada</label><select id="estSel"></select><button class="btn ghost sm" type="button" id="estVer"></button><span class="small muted" id="estNota" role="status"></span><button class="btn sm" type="button" id="estGuardar">Aplicar en todos los equipos</button><button class="btn ghost sm" type="button" id="estDescartar">Descartar</button>';
   sec.querySelectorAll("[data-an]").forEach(b=>b.onclick=()=>cambia({anim:b.dataset.an==="si"}));
+  sec.querySelectorAll("[data-mu]").forEach(b=>b.onclick=()=>{ calla(); cambia({mus:b.dataset.mu}); });
   sel=sec.querySelector("select"); sel.innerHTML='<option value="">Automático (según la fecha)</option>'+Object.keys(TEMAS).map(k=>`<option value="${k}">${TEMAS[k].n}</option>`).join("");
   sel.onchange=()=>{ cambia({tema:sel.value||null,oculto:null}); scrollTo({top:0}); };
   sec.querySelector("#estVer").onclick=()=>cambia({oculto:vig().oculto===llave()?null:llave()});
@@ -297,12 +349,13 @@ function monta(){
   const salir=document.getElementById("logoutBtn"); salir.parentNode.insertBefore(sec,salir);
   aplica();
   if(window.ResizeObserver) new ResizeObserver(()=>arranca()).observe(letrero);
-  addEventListener("resize",arranca); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) aplica(); arranca(); });
+  addEventListener("resize",arranca); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) aplica(); arranca(); musica(); });
   quieto.addEventListener("change",arranca);
+  setInterval(musica,2000);
   setInterval(aplica,60000); /* el equipo de la tienda queda abierto: cambia solo a medianoche */
 }
 /* Lo usa index.html: recibe el ajuste compartido, avisa si quien entró es Administrador y guarda */
-const api=window.odvTemporada={TEMAS,temaDe,guardar:null,
+const api=window.odvTemporada={TEMAS,temaDe,MEL,melodia,programa,guardar:null,suena:()=>pista&&ac?{k:pista.k,estado:ac.state}:null,
   recibe(d){ const n=limpia(d); if(JSON.stringify(n)===JSON.stringify(cfg)) return; cfg=n; pon("odv-temporada",JSON.stringify(cfg)); aplica(); },
   admin(si){ if(admin===!!si) return; admin=!!si; if(!admin) bor=null; aplica(); }};
 aplica();
