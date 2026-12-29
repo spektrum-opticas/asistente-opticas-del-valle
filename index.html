@@ -243,7 +243,11 @@ table.rx.rxedit input:disabled{color:var(--ink)}
 .rxd table.rx{min-width:0;table-layout:fixed}
 .rxd table.rx th,.rxd table.rx td{padding:5px 2px;font-size:.82rem}
 .rxd table.rx input{width:100%;min-width:0;font:inherit;text-align:center;color:var(--rx-blue);padding:6px 2px;border:1px solid var(--line);border-radius:6px;background:transparent}
+.rxd table.rx input{font-size:.78rem;padding-inline:0}
+.rxd[data-k="todo"] table.rx th,.rxd[data-k="todo"] table.rx td{font-size:.74rem;padding-inline:0}
 .rxd table.rx input:focus{border-color:var(--accent);outline:none;background:var(--surface)}
+.rxd label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:700}
+.rxd label select,.rxd label input{width:100%;font:inherit;font-weight:400;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
 .rxd .prbtn{margin-top:auto;align-self:flex-start}
 .exmiss{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .exmiss .chip{font-size:.72rem;padding:2px 8px}
@@ -381,6 +385,21 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .prbtn{display:inline-flex;align-items:center;gap:6px}
 .prbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #printArea{display:none}
+/* Ticket para impresora térmica: solo negro, letra grande y gruesa, sin grises ni líneas finas */
+#printArea.tk,#printArea.tk *{color:#000!important;background:#fff!important;box-sizing:border-box}
+#printArea.tk{font-family:Arial,Helvetica,sans-serif!important;font-size:12pt!important;line-height:1.25!important;font-weight:700}
+#printArea.tk.pr-medir{width:var(--tkw)!important}
+.tk .tk-c{text-align:center}
+.tk .tk-logo{display:block;margin:0 auto 4pt;max-width:42mm;max-height:20mm;object-fit:contain;filter:grayscale(1) contrast(1.6)}
+.tk .tk-dir{font-size:9.5pt;text-align:center}
+.tk .tk-t{font-size:16pt;font-weight:900;text-align:center;text-transform:uppercase;border-block:2pt solid #000;padding:4pt 0;margin:6pt 0}
+.tk p{margin:3pt 0;overflow-wrap:anywhere}
+.tk .tk-m{font-size:15pt;font-weight:900}
+.tk .tk-s{font-size:10pt}
+.tk table{width:100%;border-collapse:collapse;table-layout:fixed;margin:6pt 0}
+.tk th,.tk td{border:1.5pt solid #000;padding:3pt 2pt;text-align:center;font-size:17pt;font-weight:900;font-variant-numeric:tabular-nums}
+.tk th:first-child{width:27%;font-size:13pt}
+.tk58 .tk-t{font-size:14pt}.tk58 .tk-m{font-size:13pt}.tk58 th,.tk58 td{font-size:14pt}.tk58 th:first-child{font-size:11pt}
 @page{size:letter;margin:12mm}
 @media print{
   :root,:root[data-theme="dark"]{color-scheme:light!important}
@@ -2669,14 +2688,44 @@ function renderHistVis(){
 }
 /* ================= Receta por distancia: solo lejana, solo intermedia, solo cercana =================
    Se calcula de la receta vigente guardada. Lejana = ESF. Cercana = ESF + ADD. Intermedia = ESF + ADD intermedia (la mitad de la ADD, en pasos de 0.25, editable).
-   CIL y EJE no cambian. La D.I. guardada solo se usa donde aplica la ESF guardada; en las demás se captura. Lo capturado aquí no modifica el expediente. */
-const DIST={lejos:"Solo visión lejana",inter:"Solo visión intermedia",cerca:"Solo visión cercana"};
+   CIL y EJE no cambian. La D.I. guardada solo se usa donde aplica la ESF guardada; en las demás se captura. Lo capturado aquí no modifica el expediente.
+   El material sale de la orden (trabajo) que se elija; si solo hay una que corresponda, se elige sola. */
+const DIST={todo:"Receta completa",lejos:"Solo visión lejana",inter:"Solo visión intermedia",cerca:"Solo visión cercana"};
 let distKey="", distAj={};
 const conSigno=n=>{ const r=Math.round(n*100)/100; return r>0?"+"+r.toFixed(2):r<0?r.toFixed(2):"0.00"; };
 const numRx=v=>v==null||v===""||!/^[+-]?\d+(\.\d+)?$/.test(String(v).trim())?null:Number(v);
 const rxVacia=o=>!o||!RXI.some(k=>nzv(o[k])!=null);
+const COLORES=[["verde","verde"],["morad[oa]","morado"],["azul","azul"],["cafe","café"],["gris","gris"],["rosa","rosa"],["humo","humo"],["ambar","ámbar"],["amarill[oa]","amarillo"],["negr[oa]","negro"]];
+/* Reconoce el material escrito en la orden: tipo, material, índice, tratamientos y color. Si la orden lista varios colores, no adivina */
+function leeMaterial(txt){
+  const n=norm(txt), hay=x=>x.test(n), p=[]; let color=null, pideColor=false;
+  if(/bausch|contacto|desechable|acuvue|hidrogel|soflens/.test(n)){ const c=String(txt).split(/\s+(?:caja\b|lentes? de contacto|lentes desechables)|\./i)[0].replace(/[®™]/g,"").trim(); return {t:/contacto/i.test(c)?c:"Lentes de contacto "+c,multi:false,color:null,pideColor:false}; }
+  const multi=hay(/progres/)?"Progresivo":hay(/bifocal|blended/)?"Bifocal":"";
+  const tipo=multi||(hay(/monofocal|vision sencilla/)?"Monofocal":"");
+  if(tipo) p.push(tipo);
+  if(hay(/zeiss/)) p.push("Zeiss"+(hay(/smart ?life/)?" Smart Life":hay(/clear ?view/)?" ClearView":""));
+  if(hay(/asferic/)) p.push("asférico");
+  if(hay(/\bcr ?39/)) p.push("CR-39"); if(hay(/pol[iy] ?carbonato/)) p.push("policarbonato"); if(hay(/hi index|alto indice/)) p.push("Hi-Index"); if(hay(/trivex/)) p.push("Trivex"); if(hay(/organico/)) p.push("orgánico");
+  const ix=/(?:^|[^\d.+\-\/])(1\.(?:49|50?|53|56|59|60?|61|67|70?|74))(?![\d.])/.exec(String(txt)); if(ix) p.push(ix[1]);
+  if(hay(/anti ?r+ef|antirrelfej|\bar\b/)) p.push("antirreflejante");
+  if(hay(/blue|filtro azul|luz azul/)) p.push("blue");
+  if(hay(/\buv\b/)) p.push("UV");
+  const foto=hay(/fotocrom/), pol=hay(/polarizad/), tin=hay(/\btinte\b|entintad/);
+  if(foto) p.push("fotocromático"); if(pol) p.push("polarizado"); if(tin) p.push("con tinte");
+  if(foto||pol||tin){ const m=n.replace(/(filtro|luz) azul/g," "), cs=COLORES.filter(([x])=>new RegExp("\\b"+x+"\\b").test(m)); if(cs.length===1){ color=cs[0][1]; p.push(color); } else pideColor=true; }
+  let t=p.join(" ")||String(txt).replace(/^\s*\[[^\]]*\]\s*/,"").trim(); t=t[0].toUpperCase()+t.slice(1);
+  if(hay(/medio par/)) t="Medio par · "+t;
+  return {t,multi:!!multi,color,pideColor};
+}
+/* Órdenes de lentes que corresponden a la receta vigente (no reparaciones, accesorios ni órdenes de otra consulta) */
+function ordenesRx(x){
+  const otras=new Set((x.visitas||[]).map(v=>v.fechaConsulta).filter(f=>f&&f!==x.fechaConsulta));
+  return trDe(x).filter(t=>matN(t.material)&&tipoTrabajo(t)!=="Reparaciones"&&!(t.fechaConsulta&&otras.has(t.fechaConsulta))).slice().sort(porFecha("fechaEntrega")).map(t=>({t,m:leeMaterial(t.material)}));
+}
+let papel=(()=>{ try{ return ["80","58","carta"].includes(localStorage.getItem("ov-papel-rx"))?localStorage.getItem("ov-papel-rx"):"80"; }catch(e){ return "80"; } })();
 function distOjo(o,k,aj={}){
   if(rxVacia(o)) return {vacio:true};
+  if(k==="todo") return {...o,esf:o.esf??null,diFija:true};
   const b={cil:o.cil,eje:o.eje}, esf=numRx(o.esf), a=o.add, leg=/^solo\s*(cerca|lejos)$/i.exec(String(a||"").trim());
   if(leg){ const solo=leg[1].toLowerCase(); if(solo!==k) return {noAplica:"solo "+solo}; if(esf===null) return {falta:"la ESF"}; return {...b,esf:conSigno(esf),di:k==="lejos"?o.di:aj.di??o.di,diFija:k==="lejos"}; }
   if(esf===null) return {falta:"la ESF"};
@@ -2693,39 +2742,69 @@ function distDe(x,k){
   const hay=["od","oi"].some(e=>o[e].esf!==undefined);
   return {o,listo:hay&&!f.length,nota:f.length?f.join(" "):!hay?(na.length?`No aplica: la receta es ${o[na[0]].noAplica}.`:"Sin receta."):na.map(e=>`${e==="od"?"OD":"OS"} no aplica: su receta es ${o[e].noAplica}.`).join(" ")};
 }
+/* Material elegido para un recuadro. ord: "" = falta elegir, "x" = escrito a mano, número = orden */
+function matDe(k,ords){
+  const a=distAj[k]||(distAj[k]={});
+  if(a.ord===undefined){ const ok=ords.map((o,i)=>i).filter(i=>k==="todo"||!ords[i].m.multi); a.ord=ok.length===1?String(ok[0]):ok.length?"":"x"; a.mat=a.ord!==""&&a.ord!=="x"?ords[+a.ord].m.t:""; }
+  const o=ords[+a.ord], sel=a.ord!==""&&a.ord!=="x"&&o; let nota="";
+  if(a.ord==="") nota="Elige la orden para poner su material.";
+  else if(!sel) nota=ords.length?(k!=="todo"&&ords.every(o=>o.m.multi)?"La orden es de progresivo o bifocal: usa «Receta completa», o escribe aquí el material si es otro lente.":""):"No hay orden de lentes en esta consulta. Puedes escribir el material.";
+  else if(k!=="todo"&&o.m.multi) nota="Ojo: esta orden es de progresivo o bifocal. Lo normal es imprimirla en «Receta completa».";
+  else if(o.m.pideColor&&a.mat===o.m.t) nota="La orden no indica un solo color: agrégalo al material.";
+  return {falta:a.ord==="",mat:a.mat||"",orden:sel?o.t:null,nota};
+}
 function renderDist(){
   const el=$("#exDist"); const x=exCur&&expMap[exCur]; if(!el) return;
   if(!x||!hasRx(x)){ el.innerHTML=""; distKey=""; return; }
-  const key=x.id+"|"+JSON.stringify(["od","oi"].map(e=>RXI.map(k=>(x.rx&&x.rx[e]&&x.rx[e][k])??null)));
+  const ords=ordenesRx(x);
+  const key=x.id+"|"+JSON.stringify([["od","oi"].map(e=>RXI.map(k=>(x.rx&&x.rx[e]&&x.rx[e][k])??null)),ords.map(o=>[o.t.id,o.t.material,o.t.armazon,o.t.fechaEntrega])]);
   if(key===distKey&&el.firstChild) return; /* no borra lo que se esté capturando */
   distKey=key; distAj={};
-  el.innerHTML=`<span class="label">Receta por distancia</span><p class="small muted" style="margin:4px 0 0">Imprime por separado la que necesites. Se calcula de la receta guardada. Lo que captures aquí (ADD intermedia y D.I.) solo sale en la impresión; no cambia el expediente.</p><div class="rxds">`+
-    Object.entries(DIST).map(([k,t])=>`<div class="rxd" data-k="${k}"><div class="t">${t}</div><table class="rx" aria-label="${t}"><thead><tr><th class="rxh">RX</th><th class="rxh">ESF</th><th class="rxh">CIL</th><th class="rxh">EJE</th>${k==="inter"?'<th class="rxh">ADD</th>':""}<th class="rxh">D.I.</th></tr></thead><tbody>`+
-      ["od","oi"].map(e=>{ const l=e==="od"?"OD":"OS", r=distOjo(x.rx&&x.rx[e],k);
-        return `<tr data-e="${e}"><th class="rxe">${l}</th><td class="rxv" data-c="esf"></td><td class="rxv" data-c="cil"></td><td class="rxv" data-c="eje"></td>${k==="inter"?`<td class="rxv">${r.editable?`<input data-i="add" inputmode="decimal" value="${esc(conSigno(r.usada))}" aria-label="${l} ADD intermedia">`:"—"}</td>`:""}<td class="rxv">${r.esf===undefined?"—":r.diFija?pv(r.di):`<input data-i="di" inputmode="decimal" value="${esc(r.di||"")}" placeholder="medir" aria-label="${l} D.I. ${t}">`}</td></tr>`; }).join("")+
-      `</tbody></table><span class="small muted" data-n role="status"></span>${prBtn("Imprimir",`data-p="${k}" aria-label="Imprimir ${t.toLowerCase()}"`)}</div>`).join("")+`</div>`;
-  const pinta=k=>{ const c=el.querySelector(`[data-k="${k}"]`), d=distDe(x,k);
-    ["od","oi"].forEach(e=>["esf","cil","eje"].forEach(f=>{ c.querySelector(`[data-e="${e}"] [data-c="${f}"]`).innerHTML=pv(d.o[e].esf===undefined?null:d.o[e][f]); }));
-    c.querySelector("[data-n]").textContent=d.nota; c.querySelector("[data-p]").disabled=!d.listo; };
+  const optTxt=o=>`${o.m.t}${armN(o.t.armazon)?" · "+armN(o.t.armazon):""}${o.t.fechaEntrega?" · entrega "+(fmtDMY(o.t.fechaEntrega)||o.t.fechaEntrega):""}`;
+  const cols=k=>k==="todo"?["ESF","CIL","EJE","D.I.","ADD","ACO"]:k==="inter"?["ESF","CIL","EJE","ADD","D.I."]:["ESF","CIL","EJE","D.I."];
+  const fila=(k,t,e)=>{ const l=e==="od"?"OD":"OS", r=distOjo(x.rx&&x.rx[e],k), td=(c,h="")=>`<td class="rxv"${c?` data-c="${c}"`:""}>${h}</td>`;
+    if(k==="todo") return RXI.map(c=>td("",pv(r[c]))).join("");
+    return td("esf")+td("cil")+td("eje")+(k==="inter"?td("",r.editable?`<input data-i="add" inputmode="decimal" value="${esc(conSigno(r.usada))}" aria-label="${l} ADD intermedia">`:"—"):"")+
+      td("",r.esf===undefined?"—":r.diFija?pv(r.di):`<input data-i="di" inputmode="decimal" value="${esc(r.di||"")}" placeholder="medir" aria-label="${l} D.I. ${t}">`); };
+  el.innerHTML=`<span class="label">Imprimir receta</span><p class="small muted" style="margin:4px 0 8px">Imprime por separado la que necesites. El material se toma de cada orden. Lo que captures aquí (material, ADD intermedia y D.I.) solo sale en la impresión; no cambia el expediente.</p>
+    <label class="small">Papel <select id="rxPapel"><option value="80">Impresora térmica 80 mm</option><option value="58">Impresora térmica 58 mm</option><option value="carta">Hoja carta</option></select></label><div class="rxds">`+
+    Object.entries(DIST).map(([k,t])=>{ const m=matDe(k,ords), ord=distAj[k].ord;
+      return `<div class="rxd" data-k="${k}"><div class="t">${t}</div><table class="rx" aria-label="${t}"><thead><tr><th class="rxh">RX</th>${cols(k).map(c=>`<th class="rxh">${c}</th>`).join("")}</tr></thead><tbody>`+
+      ["od","oi"].map(e=>`<tr data-e="${e}"><th class="rxe">${e==="od"?"OD":"OS"}</th>${fila(k,t,e)}</tr>`).join("")+`</tbody></table>`+
+      (ords.length?`<label>Orden<select data-o>${ord===""?'<option value="">— Elige la orden —</option>':""}${ords.map((o,i)=>`<option value="${i}"${ord===String(i)?" selected":""}>${esc(optTxt(o))}</option>`).join("")}<option value="x"${ord==="x"?" selected":""}>Otro: escribir material</option></select></label>`:"")+
+      `<label>Material<input data-m value="${esc(m.mat)}" placeholder="Ej. Monofocal fotocromático verde" autocomplete="off"></label><span class="small muted" data-n role="status"></span>${prBtn("Imprimir",`data-p="${k}" aria-label="Imprimir ${t.toLowerCase()}"`)}</div>`; }).join("")+`</div>`;
+  const pinta=k=>{ const c=el.querySelector(`[data-k="${k}"]`), d=distDe(x,k), m=matDe(k,ords);
+    if(k!=="todo") ["od","oi"].forEach(e=>["esf","cil","eje"].forEach(f=>{ c.querySelector(`[data-e="${e}"] [data-c="${f}"]`).innerHTML=pv(d.o[e].esf===undefined?null:d.o[e][f]); }));
+    c.querySelector("[data-n]").textContent=[d.nota,d.listo?m.nota:""].filter(Boolean).join(" "); c.querySelector("[data-p]").disabled=!d.listo||m.falta; };
   Object.keys(DIST).forEach(pinta);
-  el.querySelectorAll("input").forEach(i=>i.oninput=()=>{ const k=i.closest("[data-k]").dataset.k, e=i.closest("[data-e]").dataset.e; const a=((distAj[k]=distAj[k]||{})[e]=distAj[k][e]||{}); a[i.dataset.i]=i.value.trim(); pinta(k); });
+  el.querySelectorAll("input[data-i]").forEach(i=>i.oninput=()=>{ const k=i.closest("[data-k]").dataset.k, e=i.closest("[data-e]").dataset.e; const a=(distAj[k][e]=distAj[k][e]||{}); a[i.dataset.i]=i.value.trim(); pinta(k); });
+  el.querySelectorAll("input[data-m]").forEach(i=>i.oninput=()=>{ const k=i.closest("[data-k]").dataset.k, a=distAj[k]; a.mat=i.value.trim(); if(a.ord===""&&a.mat){ a.ord="x"; i.closest("[data-k]").querySelector("[data-o]").value="x"; } pinta(k); });
+  el.querySelectorAll("select[data-o]").forEach(i=>i.onchange=()=>{ const c=i.closest("[data-k]"), k=c.dataset.k, a=distAj[k]; a.ord=i.value; a.mat=i.value===""||i.value==="x"?"":ords[+i.value].m.t; c.querySelector("[data-m]").value=a.mat; pinta(k); });
+  const pp=el.querySelector("#rxPapel"); pp.value=papel; pp.onchange=()=>{ papel=pp.value; try{ localStorage.setItem("ov-papel-rx",papel); }catch(e){} };
   el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>printDist(b.dataset.p));
 }
 function htmlDist(x,k){
-  const d=distDe(x,k), L={od:"OD",oi:"OS"};
+  const d=distDe(x,k), m=matDe(k,ordenesRx(x)), L={od:"OD",oi:"OS"}, C=[["esf","ESF"],["cil","CIL"],["eje","EJE"],["di","D.I."]].concat(k==="todo"?[["add","ADD"],["aco","ACO"]]:[]);
+  const val=(e,f)=>f==="di"&&k!=="todo"&&d.o[e].esf!==undefined&&!d.o[e].di?"":pv(d.o[e].esf===undefined?null:d.o[e][f]);
+  const inc=["od","oi"].filter(e=>d.o[e].usada!==undefined), incT=inc.map(e=>`${L[e]}: ${conSigno(d.o[e].usada)}`).join(" · ");
+  const arm=m.orden&&armN(m.orden.armazon), ent=m.orden&&m.orden.fechaEntrega&&(fmtDMY(m.orden.fechaEntrega)||m.orden.fechaEntrega);
+  if(papel!=="carta") return `<div class="tk-t">${DIST[k]}</div><p class="tk-m">${pv(x.nombre)}</p><p>Folio: ${pv(x.folio)}</p><p>Consulta: ${pv(fmtDMY(x.fechaConsulta))}</p>
+    <table><thead><tr><th>RX</th><th>OD</th><th>OS</th></tr></thead><tbody>${C.map(([f,l])=>`<tr><th>${l}</th><td>${val("od",f)}</td><td>${val("oi",f)}</td></tr>`).join("")}</tbody></table>
+    ${inc.length?`<p>La adición YA está incluida en la ESF. No volver a sumarla.<br>${incT}</p>`:""}${d.nota?`<p>${esc(d.nota)}</p>`:""}
+    <p>Material:</p><p class="tk-m">${m.mat?esc(m.mat):"______________"}</p>${arm?`<p>Armazón o L/C: ${esc(arm)}</p>`:""}${ent?`<p>Entrega: ${esc(ent)}</p>`:""}${m.orden?`<p class="tk-s">Según la orden: ${esc(m.orden.material)}</p>`:""}`;
   let h=prTable([{l:"Paciente",k:"nombre"},{l:"Folio",w:"18%",k:"folio"},{l:"Fecha de consulta",w:"22%",f:r=>pv(fmtDMY(r.fechaConsulta))}],[x])+
-    `<h2>${DIST[k]}</h2><table class="pr-t prx"><thead><tr><th>RX</th><th>ESF</th><th>CIL</th><th>EJE</th><th>D.I.</th></tr></thead><tbody>`+
-    ["od","oi"].map(e=>`<tr><th>${L[e]}</th>${["esf","cil","eje","di"].map(f=>`<td>${f==="di"&&d.o[e].esf!==undefined&&!d.o[e].di?"":pv(d.o[e].esf===undefined?null:d.o[e][f])}</td>`).join("")}</tr>`).join("")+`</tbody></table>`;
-  const inc=["od","oi"].filter(e=>d.o[e].usada!==undefined);
-  if(inc.length) h+=`<p class="pr-note"><b>La adición ya está incluida en la ESF; no volver a sumarla.</b> ${inc.map(e=>`${L[e]}: ${conSigno(d.o[e].usada)}`).join(" · ")}</p>`;
+    `<h2>${DIST[k]}</h2><table class="pr-t prx"><thead><tr><th>RX</th>${C.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>`+
+    ["od","oi"].map(e=>`<tr><th>${L[e]}</th>${C.map(([f])=>`<td>${val(e,f)}</td>`).join("")}</tr>`).join("")+`</tbody></table>`;
+  if(inc.length) h+=`<p class="pr-note"><b>La adición ya está incluida en la ESF; no volver a sumarla.</b> ${incT}</p>`;
   if(d.nota) h+=`<p class="pr-note">${esc(d.nota)}</p>`;
+  h+=`<table class="pr-t kv"><tbody><tr><th>Material</th><td><b>${m.mat?esc(m.mat):""}</b>${m.orden?`<br>Según la orden: ${esc(m.orden.material)}`:""}</td></tr>${arm?`<tr><th>Armazón o L/C</th><td>${esc(arm)}</td></tr>`:""}${ent?`<tr><th>Fecha de entrega</th><td>${esc(ent)}</td></tr>`:""}</tbody></table>`;
   return h;
 }
 function printDist(k){
   const x=exCur&&expMap[exCur]; if(!x) return;
   if(exDirty){ aviso("Guarda primero los cambios del expediente para imprimir esta receta.",true); return; }
-  if(!distDe(x,k).listo) return;
-  printDoc("Receta · "+DIST[k],htmlDist(x,k),{sub:x.nombre||"",unaHoja:true});
+  if(!distDe(x,k).listo||matDe(k,ordenesRx(x)).falta) return;
+  printDoc(k==="todo"?DIST[k]:"Receta · "+DIST[k],htmlDist(x,k),{sub:x.nombre||"",unaHoja:papel==="carta",ticket:papel==="carta"?0:+papel});
 }
 function htmlHistVis(x){
   const vis=(x.visitas||[]).slice().sort(porFecha("fechaConsulta")); const tr=(x.trabajos||[]).slice().sort(porFecha("fechaEntrega"));
@@ -2971,23 +3050,27 @@ function prTable(cols,rows,cls=""){
   return `<table class="pr-t ${cls}"><thead><tr>${cols.map(c=>`<th${c.w?` style="width:${c.w}"`:""}>${esc(c.l)}</th>`).join("")}</tr></thead><tbody>${
     rows.map(r=>`<tr>${cols.map(c=>`<td>${c.f?c.f(r):pv(r[c.k])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
-function printDoc(titulo,html,{sub="",landscape=false,unaHoja=false}={}){
+function printDoc(titulo,html,{sub="",landscape=false,unaHoja=false,ticket=0}={}){
   let pa=$("#printArea"); if(!pa){ pa=document.createElement("div"); pa.id="printArea"; document.body.appendChild(pa); }
   const src=[$("#hdrLogo"),$("#logoImg")].map(i=>i&&!i.hidden&&i.getAttribute("src")).find(Boolean)||"/icon-192.png";
   const logo=`<img src="${esc(src)}" alt="Ópticas del Valle">`;
   pa.innerHTML=(landscape?`<style>@page{size:letter landscape;margin:10mm}</style>`:"")+
     `<div class="pr-head">${logo}<div class="pr-brand"><b>Ópticas del Valle</b><span>Blvd. Atlixco 3507, Local 18, Reserva Territorial Atlixcayotl, Puebla 72197 · WhatsApp 221 110 8551</span></div>
     <div class="pr-meta"><b>${esc(titulo)}</b>${sub?`<span>${esc(sub)}</span>`:""}<span>Impreso el ${esc(fmtDate(new Date().toISOString()))} · ${esc(quien())}</span></div></div>`+html;
+  pa.className=ticket?"tk tk"+ticket:"";
+  if(ticket) pa.innerHTML=`<style></style><img class="tk-logo" src="${esc(src)}" alt="Ópticas del Valle"><div class="tk-c">Ópticas del Valle</div><div class="tk-dir">Blvd. Atlixco 3507, Local 18, Puebla<br>WhatsApp 221 110 8551</div>${html}<p class="tk-s tk-c">Impreso el ${esc(fmtDate(new Date().toISOString()))}<br>${esc(quien())}</p>`;
   document.body.classList.add("printing");
   pa.style.zoom="";
   const go=()=>{
+    if(ticket){ const mg=ticket===58?5:4; pa.style.setProperty("--tkw",(ticket-mg*2)+"mm"); pa.classList.add("pr-medir"); const h=pa.scrollHeight; pa.classList.remove("pr-medir");
+      pa.querySelector("style").textContent=`@page{size:${ticket}mm ${Math.max(ticket+1,Math.ceil(h*25.4/96)+12)}mm;margin:3mm ${mg}mm}`; }
     if(unaHoja){ pa.classList.add("pr-medir"); const h=pa.scrollHeight; pa.classList.remove("pr-medir");
       const disp=(279.4-24)*96/25.4*0.97; if(h>disp) pa.style.zoom=String(Math.max(0.6,disp/h)); }
     try{ window.print(); }catch(e){} };
   const imgs=[...pa.querySelectorAll("img")].filter(i=>!i.complete);
   if(imgs.length) Promise.race([Promise.all(imgs.map(i=>new Promise(r=>{ i.onload=i.onerror=r; }))),new Promise(r=>setTimeout(r,2500))]).then(go); else setTimeout(go,60);
 }
-window.addEventListener("afterprint",()=>{ document.body.classList.remove("printing"); const pa=$("#printArea"); if(pa){ pa.innerHTML=""; pa.style.zoom=""; } });
+window.addEventListener("afterprint",()=>{ document.body.classList.remove("printing"); const pa=$("#printArea"); if(pa){ pa.innerHTML=""; pa.style.zoom=""; pa.className=""; } });
 function limpio(node){
   const c=node.cloneNode(true); c.hidden=false;
   c.querySelectorAll("button,input,select,textarea,dialog,form,.noprint,.prbar,[hidden],details:not([open]),script").forEach(e=>e.remove());
