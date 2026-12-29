@@ -122,6 +122,13 @@ base.textContent=`#estFondo{position:fixed;inset:0;width:100%;height:100%;pointe
 .appbar::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;pointer-events:none}
 .menu{max-height:calc(100dvh - 90px);overflow-y:auto}
 #estMenu select{width:100%}
+#userMenu{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto}
+#volMenu .fila{display:flex;align-items:center;gap:8px}
+#volMenu .fila button{flex:none;width:44px;height:44px;padding:0;font-size:1.3rem;line-height:1}
+#volMenu input{flex:1;min-width:0;width:auto;height:44px;margin:0;padding:0;accent-color:var(--accent)}
+#volMenu.mudo input{opacity:.45}
+#volMenu .cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#volMenu output{font-weight:700;font-size:.85rem}
 @media (max-width:720px){#estLetrero .tx{max-width:74%;padding:14px 6px 14px 16px}#estLetrero h2{font-size:1.2rem}#estLetrero p{font-size:.88rem}}
 @media print{#estFondo,#estLetrero,.appbar::after{display:none!important}}`;
 document.head.append(base,estilo);
@@ -227,10 +234,20 @@ const TOCA={anionuevo:"alegria",candelaria:"calma",constitucion:"marcha",bandera
 const melodia=k=>MEL[TOCA[k]||k];
 const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const hz=n=>{ const m=/^([A-G])([#b]?)(\d)$/.exec(n); return 440*2**((SEMI[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)+(+m[3]+1)*12-69)/12); };
-const VOL=.07, PAUSA=25; /* volumen bajito; segundos de silencio entre repeticiones */
+const PAUSA=25; /* segundos de silencio entre repeticiones */
+/* Volumen propio de este equipo: se guarda solo aquí, lo mueve cualquier usuario y no toca el ajuste compartido */
+const son=(()=>{ let d=null; try{ d=JSON.parse(lee("odv-volumen")); }catch(e){} const v=d&&Number.isFinite(d.v)?Math.max(0,Math.min(100,Math.round(d.v))):50; return {v,mudo:!!(d&&d.mudo)}; })();
+const ganancia=()=>son.mudo?0:.28*(son.v/100)**2; /* 50 % = el volumen bajito original (.07) */
+function volumen(c){ Object.assign(son,c); son.v=Math.max(0,Math.min(100,son.v)); pon("odv-volumen",JSON.stringify(son)); if(pista&&ac) pista.sal.gain.setTargetAtTime(ganancia(),ac.currentTime,.04); pintaVol(); }
+let secV=null;
+function pintaVol(){ if(!secV) return; const q=s=>secV.querySelector(s),cero=son.mudo||!son.v;
+  q("input").value=son.v; q("input").setAttribute("aria-valuetext",son.mudo?"Silenciado":son.v+" %"); q("output").textContent=son.mudo?"Silenciado":son.v+" %";
+  q("#volMenos").disabled=son.v<=0; q("#volMas").disabled=son.v>=100; secV.classList.toggle("mudo",cero);
+  q("#volMudo").textContent=son.mudo?"🔊 Activar sonido":"🔇 Silenciar"; q("#volMudo").setAttribute("aria-pressed",String(son.mudo));
+  q("#volNota").textContent=vig().mus==="no"?"La melodía está apagada en todos los equipos. Tu volumen queda guardado para cuando se active.":"Solo cambia en este equipo."; }
 let ac=null, pista=null;
 function nota(a,out,f,t,d){ const l=Math.min(2.6,.7+d*1.1); for(const [m,v] of [[1,1],[2,.28],[4.02,.09]]){ const o=a.createOscillator(),g=a.createGain(); o.frequency.value=f*m; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.012); g.gain.exponentialRampToValueAtTime(.0008,t+l/Math.sqrt(m)); o.connect(g); g.connect(out); o.start(t); o.stop(t+l+.05); } }
-function programa(a,k,ini){ const [bpm,,txt]=melodia(k),s=60/bpm,sal=a.createGain(); sal.gain.value=VOL; sal.connect(a.destination); let t=ini;
+function programa(a,k,ini){ const [bpm,,txt]=melodia(k),s=60/bpm,sal=a.createGain(); sal.gain.value=ganancia(); sal.connect(a.destination); let t=ini;
   for(const x of txt.split(/[\s|]+/)){ const [n,b]=x.split(":"),d=+b*s; if(n!=="-") nota(a,sal,hz(n),t,d); t+=d; } return {k,sal,fin:t+2}; }
 function calla(){ if(!pista) return; const p=pista; pista=null; if(p.sal&&ac){ p.sal.gain.setTargetAtTime(0,ac.currentTime,.12); setTimeout(()=>p.sal.disconnect(),900); } }
 /* Decide si debe sonar. El navegador solo deja sonar después del primer toque o tecla en la app */
@@ -324,7 +341,7 @@ async function guarda(){
 }
 let sec=null;
 function pintaMenu(){
-  if(!sec) return; sec.hidden=!admin; if(!admin) return;
+  pintaVol(); if(!sec) return; sec.hidden=!admin; if(!admin) return;
   const v=vig(); sec.querySelectorAll("[data-an]").forEach(b=>b.setAttribute("aria-checked",String((b.dataset.an==="si")===v.anim)));
   sec.querySelectorAll("[data-mu]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.mu===v.mus)));
   sel.value=v.tema||""; const oc=v.oculto===llave(); sec.querySelector("#estVer").textContent=oc?"Mostrar el mensaje":"Ocultar el mensaje de esta fecha";
@@ -347,6 +364,13 @@ function monta(){
   sec.querySelector("#estGuardar").onclick=guarda;
   sec.querySelector("#estDescartar").onclick=()=>{ bor=null; aviso=""; aplica(); };
   const salir=document.getElementById("logoutBtn"); salir.parentNode.insertBefore(sec,salir);
+  secV=document.createElement("div"); secV.className="menu-sec"; secV.id="volMenu";
+  secV.innerHTML='<div class="cab"><label class="label" for="volRango">Volumen en este equipo</label><output for="volRango"></output></div><div class="fila"><button class="btn ghost sm" type="button" id="volMenos" aria-label="Bajar volumen">−</button><input type="range" id="volRango" min="0" max="100" step="5"><button class="btn ghost sm" type="button" id="volMas" aria-label="Subir volumen">+</button></div><button class="btn ghost sm" type="button" id="volMudo"></button><span class="small muted" id="volNota"></span>';
+  secV.querySelector("input").oninput=e=>volumen({v:+e.target.value,mudo:false});
+  secV.querySelector("#volMenos").onclick=()=>volumen({v:son.v-10,mudo:false});
+  secV.querySelector("#volMas").onclick=()=>volumen({v:son.v+10,mudo:false});
+  secV.querySelector("#volMudo").onclick=()=>volumen(son.mudo&&!son.v?{v:50,mudo:false}:{mudo:!son.mudo});
+  sec.parentNode.insertBefore(secV,sec);
   aplica();
   if(window.ResizeObserver) new ResizeObserver(()=>arranca()).observe(letrero);
   addEventListener("resize",arranca); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) aplica(); arranca(); musica(); });
@@ -355,7 +379,7 @@ function monta(){
   setInterval(aplica,60000); /* el equipo de la tienda queda abierto: cambia solo a medianoche */
 }
 /* Lo usa index.html: recibe el ajuste compartido, avisa si quien entró es Administrador y guarda */
-const api=window.odvTemporada={TEMAS,temaDe,MEL,melodia,programa,guardar:null,suena:()=>pista&&ac?{k:pista.k,estado:ac.state}:null,
+const api=window.odvTemporada={TEMAS,temaDe,MEL,melodia,programa,guardar:null,suena:()=>pista&&ac?{k:pista.k,estado:ac.state,vol:pista.sal.gain.value}:null,
   recibe(d){ const n=limpia(d); if(JSON.stringify(n)===JSON.stringify(cfg)) return; cfg=n; pon("odv-temporada",JSON.stringify(cfg)); aplica(); },
   admin(si){ if(admin===!!si) return; admin=!!si; if(!admin) bor=null; aplica(); }};
 aplica();
