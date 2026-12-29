@@ -365,6 +365,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pv-tr{grid-template-columns:minmax(0,1fr) minmax(0,auto)}.pv-ac{justify-content:flex-end;max-width:330px}@media (max-width:720px){.pv-tr{grid-template-columns:1fr}.pv-ac{justify-content:flex-start;max-width:none}}
 .pv-pasos{list-style:none;margin:0;padding:0}.pv-pasos li{position:relative;padding:0 0 12px 28px;display:flex;flex-direction:column}.pv-pasos li::before{content:"";position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}.pv-pasos li::after{content:"";position:absolute;left:11px;top:20px;bottom:-2px;width:2px;background:var(--line)}.pv-pasos li:last-child::after{display:none}.pv-pasos li.ok::before{background:var(--ok);border-color:var(--ok)}.pv-pasos span{font-size:.82rem;color:var(--muted)}
 .step>.search{flex:none;width:100%}#posC{display:flex;flex-direction:column;gap:16px}
+.pv-rx table.rx{min-width:0}#nuevaV{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:12px;align-items:center;background:var(--surface);color:var(--ink);border:2px solid var(--accent);border-radius:12px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);width:max-content;max-width:92vw}@media (max-width:720px){#nuevaV{bottom:150px}}
 .pv-pie{border-top:1px solid var(--line);padding-top:12px}
 .pv-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.pv-izq{display:flex;flex-direction:column;gap:16px;min-width:0}
 .pv-res{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
@@ -3441,7 +3442,10 @@ else {
   sb.auth.onAuthStateChange((ev,session)=>{ if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"||ev==="INITIAL_SESSION") setTimeout(()=>alCambiarSesion(session),0); });
 }
 /* ================= App instalable ================= */
-if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
+/* Versión nueva: avisa y recarga solo cuando la persona lo decide, para no perder lo que esté capturando */
+if("serviceWorker" in navigator){ const habia=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!habia||$("#nuevaV")) return; const b=document.createElement("div"); b.id="nuevaV"; b.setAttribute("role","status"); b.innerHTML='<span>Hay una versión nueva del Asistente.</span><button class="btn sm" type="button">Actualizar</button>'; b.querySelector("button").onclick=()=>location.reload(); document.body.appendChild(b); });
+  navigator.serviceWorker.register("/sw.js").then(r=>{ const u=()=>r.update().catch(()=>{}); setInterval(u,600000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) u(); }); }).catch(()=>{}); }
 let instalar=null;
 window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); instalar=e; $("#installBtn").hidden=false; });
 window.addEventListener("appinstalled",()=>{ $("#installBtn").hidden=true; flashOk("App instalada. Búscala como «Ópticas del Valle»."); });
