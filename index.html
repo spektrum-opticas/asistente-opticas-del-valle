@@ -385,21 +385,33 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .prbtn{display:inline-flex;align-items:center;gap:6px}
 .prbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #printArea{display:none}
-/* Ticket para impresora térmica: solo negro, letra grande y gruesa, sin grises ni líneas finas */
-#printArea.tk,#printArea.tk *{color:#000!important;background:#fff!important;box-sizing:border-box}
-#printArea.tk{font-family:Arial,Helvetica,sans-serif!important;font-size:12pt!important;line-height:1.25!important;font-weight:700}
-#printArea.tk.pr-medir{width:var(--tkw)!important}
-.tk .tk-c{text-align:center}
-.tk .tk-logo{display:block;margin:0 auto 4pt;max-width:42mm;max-height:20mm;object-fit:contain;filter:grayscale(1) contrast(1.6)}
-.tk .tk-dir{font-size:9.5pt;text-align:center}
-.tk .tk-t{font-size:16pt;font-weight:900;text-align:center;text-transform:uppercase;border-block:2pt solid #000;padding:4pt 0;margin:6pt 0}
-.tk p{margin:3pt 0;overflow-wrap:anywhere}
-.tk .tk-m{font-size:15pt;font-weight:900}
-.tk .tk-s{font-size:10pt}
-.tk table{width:100%;border-collapse:collapse;table-layout:fixed;margin:6pt 0}
-.tk th,.tk td{border:1.5pt solid #000;padding:3pt 2pt;text-align:center;font-size:17pt;font-weight:900;font-variant-numeric:tabular-nums}
-.tk th:first-child{width:27%;font-size:13pt}
-.tk58 .tk-t{font-size:14pt}.tk58 .tk-m{font-size:13pt}.tk58 th,.tk58 td{font-size:14pt}.tk58 th:first-child{font-size:11pt}
+/* Receta impresa: siempre horizontal y del tamaño del papel de la impresora elegida. Solo negro y letra gruesa (sirve en térmica).
+   Se dibuja en un lienzo de 150 x 74 unidades; --u es lo que mide cada unidad. En papel angosto (rollo) el lienzo va girado a lo largo del papel */
+@media print{
+  #printArea.tk,#printArea.tk *{color:#000!important;background:#fff!important;box-sizing:border-box}
+  #printArea.tk{--m:0mm;--u:min(calc((100vw - 2*var(--m))/150),calc((100vh - 2*var(--m) - 1mm)/74));padding:var(--m)!important;font-family:Arial,Helvetica,sans-serif!important;font-weight:700;line-height:1.1!important}
+  .tk .hz{width:calc(var(--u)*150);height:calc(var(--u)*74);display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;overflow:hidden}
+  .tk .hz-h{display:flex;align-items:center;gap:calc(var(--u)*4);border-bottom:calc(var(--u)*.7) solid #000;padding-bottom:calc(var(--u)*1.5)}
+  .tk .hz-h img{max-width:calc(var(--u)*36);max-height:calc(var(--u)*13);object-fit:contain;filter:grayscale(1) contrast(1.6)}
+  .tk .hz-h b{flex:1;text-align:center;text-transform:uppercase;font-weight:900;font-size:calc(var(--u)*5.6)}
+  .tk .hz-p{display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*4);font-size:calc(var(--u)*4)}
+  .tk .hz-p b{font-weight:900;font-size:calc(var(--u)*6)}.tk .hz-p b.s{font-size:calc(var(--u)*4.4)}
+  .tk .hz-p span{white-space:nowrap}
+  .tk table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .tk th,.tk td{border:calc(var(--u)*.55) solid #000;padding:0;text-align:center;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tk th{font-size:calc(var(--u)*5);height:calc(var(--u)*6.5)}
+  .tk td,.tk td+td{font-size:calc(var(--u)*9);height:calc(var(--u)*11)}
+  .tk th:first-child{width:11%;font-size:calc(var(--u)*7)}
+  .tk .todo td{font-size:calc(var(--u)*6.6)}
+  .tk td.s{font-size:calc(var(--u)*5)!important}.tk .todo td.s{font-size:calc(var(--u)*3.8)!important}
+  .tk .hz-m{font-weight:900;font-size:calc(var(--u)*6);min-height:calc(var(--u)*13);overflow-wrap:anywhere}
+  .tk .hz-m.s{font-size:calc(var(--u)*4.8)}.tk .hz-m.xs{font-size:calc(var(--u)*3.8)}
+}
+@media print and (min-width:150mm){ #printArea.tk{--m:7mm} }
+@media print and (max-width:120mm) and (orientation:portrait){
+  #printArea.tk{--u:min(calc(100vw/74),calc((100vh - 1mm)/150));padding:0!important;position:relative;height:calc(var(--u)*150);overflow:hidden}
+  .tk .hz{position:absolute;top:0;left:0;max-width:none!important;transform-origin:0 0;transform:translateX(calc(var(--u)*74)) rotate(90deg)}
+}
 @page{size:letter;margin:12mm}
 @media print{
   :root,:root[data-theme="dark"]{color-scheme:light!important}
@@ -2690,7 +2702,7 @@ function renderHistVis(){
    Se calcula de la receta vigente guardada. Lejana = ESF. Cercana = ESF + ADD. Intermedia = ESF + ADD intermedia (la mitad de la ADD, en pasos de 0.25, editable).
    CIL y EJE no cambian. La D.I. guardada solo se usa donde aplica la ESF guardada; en las demás se captura. Lo capturado aquí no modifica el expediente.
    El material sale de la orden (trabajo) que se elija; si solo hay una que corresponda, se elige sola. */
-const DIST={todo:"Receta completa",lejos:"Solo visión lejana",inter:"Solo visión intermedia",cerca:"Solo visión cercana"};
+const DIST={todo:"Receta completa",lejos:"Receta para visión lejana",inter:"Receta para visión intermedia",cerca:"Receta para visión cercana"};
 let distKey="", distAj={};
 const conSigno=n=>{ const r=Math.round(n*100)/100; return r>0?"+"+r.toFixed(2):r<0?r.toFixed(2):"0.00"; };
 const numRx=v=>v==null||v===""||!/^[+-]?\d+(\.\d+)?$/.test(String(v).trim())?null:Number(v);
@@ -2710,8 +2722,10 @@ function leeMaterial(txt){
   if(hay(/anti ?r+ef|antirrelfej|\bar\b/)) p.push("antirreflejante");
   if(hay(/blue|filtro azul|luz azul/)) p.push("blue");
   if(hay(/\buv\b/)) p.push("UV");
+  if(hay(/zeiss/)){ if(hay(/super b/)) p.push("Super B"); if(hay(/gold/)&&hay(/platinum/)) p.push("Gold/Platinum"); else if(hay(/platinum/)) p.push("Platinum"); else if(hay(/gold/)) p.push("Gold"); if(hay(/chrome/)) p.push("Chrome"); }
+  if(hay(/tallado/)) p.push("tallado"); const base=/\bbase\s*(\d+\+?)/i.exec(String(txt)); if(base) p.push("base "+base[1]);
   const foto=hay(/fotocrom/), pol=hay(/polarizad/), tin=hay(/\btinte\b|entintad/);
-  if(foto) p.push("fotocromático"); if(pol) p.push("polarizado"); if(tin) p.push("con tinte");
+  if(foto) p.push("fotocromático"); if(pol) p.push("polarizado"); if(hay(/\bneutro\b/)) p.push("neutro"); if(tin) p.push("con tinte"+(hay(/doble o triple/)?" doble o triple":hay(/triple/)?" triple":hay(/doble/)?" doble":""));
   if(foto||pol||tin){ const m=n.replace(/(filtro|luz) azul/g," "), cs=COLORES.filter(([x])=>new RegExp("\\b"+x+"\\b").test(m)); if(cs.length===1){ color=cs[0][1]; p.push(color); } else pideColor=true; }
   let t=p.join(" ")||String(txt).replace(/^\s*\[[^\]]*\]\s*/,"").trim(); t=t[0].toUpperCase()+t.slice(1);
   if(hay(/medio par/)) t="Medio par · "+t;
@@ -2720,9 +2734,8 @@ function leeMaterial(txt){
 /* Órdenes de lentes que corresponden a la receta vigente (no reparaciones, accesorios ni órdenes de otra consulta) */
 function ordenesRx(x){
   const otras=new Set((x.visitas||[]).map(v=>v.fechaConsulta).filter(f=>f&&f!==x.fechaConsulta));
-  return trDe(x).filter(t=>matN(t.material)&&tipoTrabajo(t)!=="Reparaciones"&&!(t.fechaConsulta&&otras.has(t.fechaConsulta))).slice().sort(porFecha("fechaEntrega")).map(t=>({t,m:leeMaterial(t.material)}));
+  return trDe(x).filter(t=>matN(t.material)&&tipoTrabajo(t)!=="Reparaciones"&&!(t.fechaConsulta&&otras.has(t.fechaConsulta))).slice().sort(porFecha("fechaEntrega")).filter((t,i,a)=>a.findIndex(o=>norm(o.material)===norm(t.material))===i).map(t=>({t,m:leeMaterial(t.material)}));
 }
-let papel=(()=>{ try{ return ["80","58","carta"].includes(localStorage.getItem("ov-papel-rx"))?localStorage.getItem("ov-papel-rx"):"80"; }catch(e){ return "80"; } })();
 function distOjo(o,k,aj={}){
   if(rxVacia(o)) return {vacio:true};
   if(k==="todo") return {...o,esf:o.esf??null,diFija:true};
@@ -2760,51 +2773,41 @@ function renderDist(){
   const key=x.id+"|"+JSON.stringify([["od","oi"].map(e=>RXI.map(k=>(x.rx&&x.rx[e]&&x.rx[e][k])??null)),ords.map(o=>[o.t.id,o.t.material,o.t.armazon,o.t.fechaEntrega])]);
   if(key===distKey&&el.firstChild) return; /* no borra lo que se esté capturando */
   distKey=key; distAj={};
-  const optTxt=o=>`${o.m.t}${armN(o.t.armazon)?" · "+armN(o.t.armazon):""}${o.t.fechaEntrega?" · entrega "+(fmtDMY(o.t.fechaEntrega)||o.t.fechaEntrega):""}`;
+  const optTxt=o=>`${o.m.t}${armN(o.t.armazon)?" · "+armN(o.t.armazon).replace(/^Armazón:\s*/i,""):""}${o.t.fechaEntrega?" · entrega "+(fmtDMY(o.t.fechaEntrega)||o.t.fechaEntrega):""}`;
   const cols=k=>k==="todo"?["ESF","CIL","EJE","D.I.","ADD","ACO"]:k==="inter"?["ESF","CIL","EJE","ADD","D.I."]:["ESF","CIL","EJE","D.I."];
   const fila=(k,t,e)=>{ const l=e==="od"?"OD":"OS", r=distOjo(x.rx&&x.rx[e],k), td=(c,h="")=>`<td class="rxv"${c?` data-c="${c}"`:""}>${h}</td>`;
     if(k==="todo") return RXI.map(c=>td("",pv(r[c]))).join("");
     return td("esf")+td("cil")+td("eje")+(k==="inter"?td("",r.editable?`<input data-i="add" inputmode="decimal" value="${esc(conSigno(r.usada))}" aria-label="${l} ADD intermedia">`:"—"):"")+
       td("",r.esf===undefined?"—":r.diFija?pv(r.di):`<input data-i="di" inputmode="decimal" value="${esc(r.di||"")}" placeholder="medir" aria-label="${l} D.I. ${t}">`); };
-  el.innerHTML=`<span class="label">Imprimir receta</span><p class="small muted" style="margin:4px 0 8px">Imprime por separado la que necesites. El material se toma de cada orden. Lo que captures aquí (material, ADD intermedia y D.I.) solo sale en la impresión; no cambia el expediente.</p>
-    <label class="small">Papel <select id="rxPapel"><option value="80">Impresora térmica 80 mm</option><option value="58">Impresora térmica 58 mm</option><option value="carta">Hoja carta</option></select></label><div class="rxds">`+
+  el.innerHTML=`<span class="label">Imprimir receta</span><p class="small muted" style="margin:4px 0 8px">Imprime por separado la que necesites. Sale en horizontal y del tamaño del papel de la impresora que elijas. El material es el que indica cada orden y puedes corregirlo. Lo que captures aquí (material, ADD intermedia y D.I.) solo sale en la impresión; no cambia el expediente.</p><div class="rxds">`+
     Object.entries(DIST).map(([k,t])=>{ const m=matDe(k,ords), ord=distAj[k].ord;
       return `<div class="rxd" data-k="${k}"><div class="t">${t}</div><table class="rx" aria-label="${t}"><thead><tr><th class="rxh">RX</th>${cols(k).map(c=>`<th class="rxh">${c}</th>`).join("")}</tr></thead><tbody>`+
       ["od","oi"].map(e=>`<tr data-e="${e}"><th class="rxe">${e==="od"?"OD":"OS"}</th>${fila(k,t,e)}</tr>`).join("")+`</tbody></table>`+
       (ords.length?`<label>Orden<select data-o>${ord===""?'<option value="">— Elige la orden —</option>':""}${ords.map((o,i)=>`<option value="${i}"${ord===String(i)?" selected":""}>${esc(optTxt(o))}</option>`).join("")}<option value="x"${ord==="x"?" selected":""}>Otro: escribir material</option></select></label>`:"")+
-      `<label>Material<input data-m value="${esc(m.mat)}" placeholder="Ej. Monofocal fotocromático verde" autocomplete="off"></label><span class="small muted" data-n role="status"></span>${prBtn("Imprimir",`data-p="${k}" aria-label="Imprimir ${t.toLowerCase()}"`)}</div>`; }).join("")+`</div>`;
+      `<label>Material<input data-m value="${esc(m.mat)}" placeholder="Ej. Monofocal fotocromático verde" autocomplete="off"></label><span class="small muted" data-om></span><span class="small muted" data-n role="status"></span>${prBtn("Imprimir",`data-p="${k}" aria-label="Imprimir ${t.toLowerCase()}"`)}</div>`; }).join("")+`</div>`;
   const pinta=k=>{ const c=el.querySelector(`[data-k="${k}"]`), d=distDe(x,k), m=matDe(k,ords);
     if(k!=="todo") ["od","oi"].forEach(e=>["esf","cil","eje"].forEach(f=>{ c.querySelector(`[data-e="${e}"] [data-c="${f}"]`).innerHTML=pv(d.o[e].esf===undefined?null:d.o[e][f]); }));
-    c.querySelector("[data-n]").textContent=[d.nota,d.listo?m.nota:""].filter(Boolean).join(" "); c.querySelector("[data-p]").disabled=!d.listo||m.falta; };
+    c.querySelector("[data-om]").textContent=m.orden?"La orden dice: "+m.orden.material:""; c.querySelector("[data-n]").textContent=[d.nota,d.listo?m.nota:""].filter(Boolean).join(" "); c.querySelector("[data-p]").disabled=!d.listo||m.falta; };
   Object.keys(DIST).forEach(pinta);
   el.querySelectorAll("input[data-i]").forEach(i=>i.oninput=()=>{ const k=i.closest("[data-k]").dataset.k, e=i.closest("[data-e]").dataset.e; const a=(distAj[k][e]=distAj[k][e]||{}); a[i.dataset.i]=i.value.trim(); pinta(k); });
   el.querySelectorAll("input[data-m]").forEach(i=>i.oninput=()=>{ const k=i.closest("[data-k]").dataset.k, a=distAj[k]; a.mat=i.value.trim(); if(a.ord===""&&a.mat){ a.ord="x"; i.closest("[data-k]").querySelector("[data-o]").value="x"; } pinta(k); });
   el.querySelectorAll("select[data-o]").forEach(i=>i.onchange=()=>{ const c=i.closest("[data-k]"), k=c.dataset.k, a=distAj[k]; a.ord=i.value; a.mat=i.value===""||i.value==="x"?"":ords[+i.value].m.t; c.querySelector("[data-m]").value=a.mat; pinta(k); });
-  const pp=el.querySelector("#rxPapel"); pp.value=papel; pp.onchange=()=>{ papel=pp.value; try{ localStorage.setItem("ov-papel-rx",papel); }catch(e){} };
   el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>printDist(b.dataset.p));
 }
+/* En la impresión solo va: título, paciente, folio, fecha, graduación y material */
 function htmlDist(x,k){
-  const d=distDe(x,k), m=matDe(k,ordenesRx(x)), L={od:"OD",oi:"OS"}, C=[["esf","ESF"],["cil","CIL"],["eje","EJE"],["di","D.I."]].concat(k==="todo"?[["add","ADD"],["aco","ACO"]]:[]);
-  const val=(e,f)=>f==="di"&&k!=="todo"&&d.o[e].esf!==undefined&&!d.o[e].di?"":pv(d.o[e].esf===undefined?null:d.o[e][f]);
-  const inc=["od","oi"].filter(e=>d.o[e].usada!==undefined), incT=inc.map(e=>`${L[e]}: ${conSigno(d.o[e].usada)}`).join(" · ");
-  const arm=m.orden&&armN(m.orden.armazon), ent=m.orden&&m.orden.fechaEntrega&&(fmtDMY(m.orden.fechaEntrega)||m.orden.fechaEntrega);
-  if(papel!=="carta") return `<div class="tk-t">${DIST[k]}</div><p class="tk-m">${pv(x.nombre)}</p><p>Folio: ${pv(x.folio)}</p><p>Consulta: ${pv(fmtDMY(x.fechaConsulta))}</p>
-    <table><thead><tr><th>RX</th><th>OD</th><th>OS</th></tr></thead><tbody>${C.map(([f,l])=>`<tr><th>${l}</th><td>${val("od",f)}</td><td>${val("oi",f)}</td></tr>`).join("")}</tbody></table>
-    ${inc.length?`<p>La adición YA está incluida en la ESF. No volver a sumarla.<br>${incT}</p>`:""}${d.nota?`<p>${esc(d.nota)}</p>`:""}
-    <p>Material:</p><p class="tk-m">${m.mat?esc(m.mat):"______________"}</p>${arm?`<p>Armazón o L/C: ${esc(arm)}</p>`:""}${ent?`<p>Entrega: ${esc(ent)}</p>`:""}${m.orden?`<p class="tk-s">Según la orden: ${esc(m.orden.material)}</p>`:""}`;
-  let h=prTable([{l:"Paciente",k:"nombre"},{l:"Folio",w:"18%",k:"folio"},{l:"Fecha de consulta",w:"22%",f:r=>pv(fmtDMY(r.fechaConsulta))}],[x])+
-    `<h2>${DIST[k]}</h2><table class="pr-t prx"><thead><tr><th>RX</th>${C.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>`+
-    ["od","oi"].map(e=>`<tr><th>${L[e]}</th>${C.map(([f])=>`<td>${val(e,f)}</td>`).join("")}</tr>`).join("")+`</tbody></table>`;
-  if(inc.length) h+=`<p class="pr-note"><b>La adición ya está incluida en la ESF; no volver a sumarla.</b> ${incT}</p>`;
-  if(d.nota) h+=`<p class="pr-note">${esc(d.nota)}</p>`;
-  h+=`<table class="pr-t kv"><tbody><tr><th>Material</th><td><b>${m.mat?esc(m.mat):""}</b>${m.orden?`<br>Según la orden: ${esc(m.orden.material)}`:""}</td></tr>${arm?`<tr><th>Armazón o L/C</th><td>${esc(arm)}</td></tr>`:""}${ent?`<tr><th>Fecha de entrega</th><td>${esc(ent)}</td></tr>`:""}</tbody></table>`;
-  return h;
+  const d=distDe(x,k), m=matDe(k,ordenesRx(x)), C=[["esf","ESF"],["cil","CIL"],["eje","EJE"],["di","D.I."]].concat(k==="todo"?[["add","ADD"],["aco","ACO"]]:[]);
+  const val=(e,f)=>{ const o=d.o[e]; return o.esf===undefined?"—":o[f]?String(o[f]):f==="di"&&k!=="todo"?"":"—"; };
+  const nom=x.nombre||"—", mat=m.mat;
+  return `<div class="hz-p"><b${nom.length>30?' class="s"':""}>${esc(nom)}</b><span>Folio ${pv(x.folio)} · ${pv(fmtDMY(x.fechaConsulta))}</span></div>
+    <table${k==="todo"?' class="todo"':""}><thead><tr><th></th>${C.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${[["od","OD"],["oi","OS"]].map(([e,l])=>`<tr><th>${l}</th>${C.map(([f])=>{ const v=val(e,f); return `<td${v.length>6?' class="s"':""}>${esc(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
+    <div class="hz-m${mat.length>110?" xs":mat.length>66?" s":""}">Material: ${esc(mat)}</div>`;
 }
 function printDist(k){
   const x=exCur&&expMap[exCur]; if(!x) return;
   if(exDirty){ aviso("Guarda primero los cambios del expediente para imprimir esta receta.",true); return; }
   if(!distDe(x,k).listo||matDe(k,ordenesRx(x)).falta) return;
-  printDoc(k==="todo"?DIST[k]:"Receta · "+DIST[k],htmlDist(x,k),{sub:x.nombre||"",unaHoja:papel==="carta",ticket:papel==="carta"?0:+papel});
+  printDoc(DIST[k],htmlDist(x,k),{receta:true});
 }
 function htmlHistVis(x){
   const vis=(x.visitas||[]).slice().sort(porFecha("fechaConsulta")); const tr=(x.trabajos||[]).slice().sort(porFecha("fechaEntrega"));
@@ -3050,20 +3053,19 @@ function prTable(cols,rows,cls=""){
   return `<table class="pr-t ${cls}"><thead><tr>${cols.map(c=>`<th${c.w?` style="width:${c.w}"`:""}>${esc(c.l)}</th>`).join("")}</tr></thead><tbody>${
     rows.map(r=>`<tr>${cols.map(c=>`<td>${c.f?c.f(r):pv(r[c.k])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
-function printDoc(titulo,html,{sub="",landscape=false,unaHoja=false,ticket=0}={}){
+function printDoc(titulo,html,{sub="",landscape=false,unaHoja=false,receta=false}={}){
   let pa=$("#printArea"); if(!pa){ pa=document.createElement("div"); pa.id="printArea"; document.body.appendChild(pa); }
   const src=[$("#hdrLogo"),$("#logoImg")].map(i=>i&&!i.hidden&&i.getAttribute("src")).find(Boolean)||"/icon-192.png";
   const logo=`<img src="${esc(src)}" alt="Ópticas del Valle">`;
   pa.innerHTML=(landscape?`<style>@page{size:letter landscape;margin:10mm}</style>`:"")+
     `<div class="pr-head">${logo}<div class="pr-brand"><b>Ópticas del Valle</b><span>Blvd. Atlixco 3507, Local 18, Reserva Territorial Atlixcayotl, Puebla 72197 · WhatsApp 221 110 8551</span></div>
     <div class="pr-meta"><b>${esc(titulo)}</b>${sub?`<span>${esc(sub)}</span>`:""}<span>Impreso el ${esc(fmtDate(new Date().toISOString()))} · ${esc(quien())}</span></div></div>`+html;
-  pa.className=ticket?"tk tk"+ticket:"";
-  if(ticket) pa.innerHTML=`<style></style><img class="tk-logo" src="${esc(src)}" alt="Ópticas del Valle"><div class="tk-c">Ópticas del Valle</div><div class="tk-dir">Blvd. Atlixco 3507, Local 18, Puebla<br>WhatsApp 221 110 8551</div>${html}<p class="tk-s tk-c">Impreso el ${esc(fmtDate(new Date().toISOString()))}<br>${esc(quien())}</p>`;
+  pa.className=receta?"tk":"";
+  /* size:auto = el papel de la impresora que se elija al imprimir */
+  if(receta) pa.innerHTML=`<style>@page{size:auto;margin:3mm}</style><div class="hz"><div class="hz-h">${logo}<b>${esc(titulo)}</b></div>${html}</div>`;
   document.body.classList.add("printing");
   pa.style.zoom="";
   const go=()=>{
-    if(ticket){ const mg=ticket===58?5:4; pa.style.setProperty("--tkw",(ticket-mg*2)+"mm"); pa.classList.add("pr-medir"); const h=pa.scrollHeight; pa.classList.remove("pr-medir");
-      pa.querySelector("style").textContent=`@page{size:${ticket}mm ${Math.max(ticket+1,Math.ceil(h*25.4/96)+12)}mm;margin:3mm ${mg}mm}`; }
     if(unaHoja){ pa.classList.add("pr-medir"); const h=pa.scrollHeight; pa.classList.remove("pr-medir");
       const disp=(279.4-24)*96/25.4*0.97; if(h>disp) pa.style.zoom=String(Math.max(0.6,disp/h)); }
     try{ window.print(); }catch(e){} };
