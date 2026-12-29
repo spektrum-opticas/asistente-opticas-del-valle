@@ -345,6 +345,49 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .marca{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .marca .logo-box.has{width:240px;height:90px}
 .marca .logo-actions{margin-top:0;align-items:center}
+/* ===== Agenda, POS e Inventario ===== */
+.dlg.pv form{display:flex;flex-direction:column}
+.dlg.pv label,.pv-f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:700}
+.dlg.pv input:not([type=checkbox]),.dlg.pv select,.dlg.pv textarea,.pv-f input,.pv-f select,.pv-ln input,.pv-pg input,.pv-pg select,.pv-cam input,.ag-top input,.toolbar select{font:inherit;font-weight:400;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-width:0;width:100%}
+.ag-top input,.toolbar select{width:auto}
+.dlg.pv ul{margin:0;padding-left:20px}
+.pv-ch{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:400!important}.pv-ch input{width:20px;height:20px;flex:none}
+.dlg.pv [hidden],.pv-ch[hidden]{display:none!important}
+.pv-err{color:var(--bad);font-weight:700;min-height:1.2em;margin-top:6px}
+.pv-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.pv-modo{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:var(--r);padding:12px 16px;border:2px solid}
+.pv-modo>div:first-child{flex:1 1 260px;display:flex;flex-direction:column;font-size:.88rem}.pv-modo b{font-size:1.05rem}
+.pv-modo.pr{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}.pv-modo.re{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.pv-nav{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin-block:14px;overflow-x:auto}
+.pv-nav button{font:inherit;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;padding:10px 12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.pv-nav button[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.pv-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.pv-izq{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pv-res{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+.pv-op{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;cursor:pointer}
+.pv-op:hover:not(:disabled),.pv-op:focus-visible{background:var(--accent-soft)}.pv-op:disabled{opacity:.5;cursor:not-allowed}
+.pv-op b{font-size:.88rem;font-weight:600;overflow-wrap:anywhere}.pv-d{display:flex;flex-direction:column;min-width:0}.pv-d b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pv-op.nuevo{color:var(--accent);font-weight:700}
+.pv-l:not(:empty){border:1px solid var(--line);border-radius:8px;margin-top:6px;max-height:260px;overflow-y:auto}
+.pv-sel{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px}.pv-sel>div{display:flex;flex-direction:column;min-width:0}
+.pv-ln{border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:8px}.pv-lt{display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
+.pv-lp{justify-content:space-between}.pv-lp input{display:inline-block}
+.pv-x{font:inherit;font-size:1.2rem;line-height:1;min-width:32px;height:32px;border:0;background:none;color:var(--bad);cursor:pointer;border-radius:8px;flex:none}
+.pv-ct{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;font-weight:700}.pv-ct button{font:inherit;font-size:1.1rem;width:36px;height:34px;border:0;background:none;color:var(--accent);cursor:pointer}.pv-ct span{min-width:22px;text-align:center}
+.pv-tot{display:flex;flex-direction:column;gap:4px;padding:10px 0}.pv-tot>div{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}.pv-tot .g{font-size:1.3rem;font-weight:800}.pv-tot .d{color:var(--bad);font-weight:700}
+.pv-pg{display:flex;gap:8px;margin-bottom:8px}.pv-pg select{flex:1}.pv-pg input{flex:1;text-align:right}.pv-cam input{display:inline-block;width:110px}
+#pvPie{display:flex;flex-direction:column;gap:10px}
+.ag-top{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}.ag-top h2{flex:1 1 200px}
+.ag-ley{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}.ag-ley i,.ag-c i{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;margin-right:5px}
+.ag-g{display:grid;grid-template-columns:58px repeat(3,minmax(0,1fr));max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.ag-h{position:sticky;top:0;z-index:2;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.82rem;padding:8px 6px;text-align:center;border-left:1px solid var(--line)}
+.ag-t{grid-column:1;font-size:.72rem;color:var(--muted);text-align:right;padding:4px 6px 0 0;white-space:nowrap}
+.ag-s{border-left:1px solid var(--line);border-top:1px dotted var(--line);height:36px;padding:2px;min-width:0}.ag-t.en,.ag-s.en{border-top:1px solid var(--line)}
+.ag-re{grid-column:4;border-left:1px solid var(--line);background:var(--warn-soft);padding:6px;display:flex;flex-direction:column;gap:8px}
+.ag-v{width:100%;height:100%;border:0;background:none;cursor:pointer;border-radius:6px}.ag-v:hover,.ag-v:focus-visible,.over{background:var(--accent-soft)}
+.ag-c,.ag-b{font:inherit;font-size:.82rem;font-weight:600;width:100%;height:31px;display:flex;align-items:center;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 6px;cursor:pointer;min-width:0;text-align:left}
+.ag-c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ag-b{background:var(--line);color:var(--muted);justify-content:center}
+@media (max-width:860px){.pv-cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.ag-g{grid-template-columns:46px repeat(3,minmax(0,1fr))}.ag-c,.ag-b{font-size:.74rem;padding:0 4px}.tabs{flex-wrap:wrap}.tabs .tab{flex:1 0 58px!important;padding:4px 2px}.tabs .tab svg{width:20px;height:20px}body .wrap{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}}
 /* ===== Celular ===== */
 @media (max-width:720px){
   .appname,.iconbtn .lbl{display:none}
@@ -414,6 +457,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   #printArea.tk{--u:min(calc(100vw/74),calc((100vh - 1mm)/150));padding:0!important;position:relative;height:calc(var(--u)*150);overflow:hidden}
   .tk .hz{position:absolute;top:0;left:0;max-width:none!important;transform-origin:0 0;transform:translateX(calc(var(--u)*74)) rotate(90deg)}
 }
+/* Notas y reportes: ticket en rollo, página completa en carta */
+@media print{
+  #printArea.nt{font-family:Arial,Helvetica,sans-serif!important;font-size:11pt!important;line-height:1.3!important;color:#000}
+  .nt .nt-hd{text-align:center;margin-bottom:6pt}.nt .nt-hd img{max-width:60mm;max-height:20mm;object-fit:contain;filter:grayscale(1) contrast(1.4)}
+  .nt h2{text-align:center;font-size:14pt!important;text-transform:uppercase;margin:4pt 0!important;border-block:1.5pt solid #000;padding:3pt 0}.nt h3{font-size:12pt;margin:10pt 0 3pt;border-bottom:1pt solid #000;break-after:avoid}
+  .nt p{margin:5pt 0}.nt-c{text-align:center}.nt-fo{text-align:center;font-size:16pt;font-weight:900}
+  .nt-f{display:flex;justify-content:space-between;gap:8pt;break-inside:avoid;padding:1pt 0}.nt-f span:last-child{text-align:right;white-space:nowrap}.nt-f.g{font-size:14pt;font-weight:900;border-top:1.5pt solid #000;margin-top:3pt}
+  .nt-l{border-block:1pt dashed #000;padding:4pt 0;margin:5pt 0}.nt-l>div{overflow-wrap:anywhere}
+  .nt-pr{border:2pt solid #000;text-align:center;font-weight:900;font-size:13pt;padding:3pt;margin:4pt 0}.nt .nt-ch{display:none}
+}
+@media print and (max-width:120mm){ #printArea.nt{font-weight:600;font-size:calc(100vw/74*3.7)!important} .nt .nt-gr{display:none}.nt .nt-ch{display:block}.nt .nt-ch .nt-f{border-bottom:.5pt dotted #000}.nt .nt-ch .nt-f span:first-child{overflow-wrap:anywhere;min-width:0}
+  .nt h2{font-size:calc(100vw/74*5)!important}.nt h3{font-size:calc(100vw/74*4.2)}.nt-fo{font-size:calc(100vw/74*6.2)}.nt-f.g{font-size:calc(100vw/74*5)}.nt-pr{font-size:calc(100vw/74*4.6)} }
 @page{size:letter;margin:12mm}
 @media print{
   :root,:root[data-theme="dark"]{color-scheme:light!important}
@@ -488,6 +543,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #printArea.pr-medir .pr-clone .num{display:none}
 </style>
 <script src="/estaciones.js"></script>
+<script src="/pos.js"></script>
 </head>
 <body>
 
@@ -527,6 +583,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <button class="tab" role="tab" id="tab-dashboard" data-tab="dashboard" aria-selected="true" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 7h6V4h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="tl">Dashboard</span><span class="ts">Inicio</span></button>
     <button class="tab" role="tab" id="tab-carga" data-tab="carga" aria-selected="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v4h14v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">Carga de datos</span><span class="ts">Cargar</span></button>
     <button class="tab" role="tab" id="tab-expedientes" data-tab="expedientes" aria-selected="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 17c.8-1.9 2.5-3 4.5-3s3.7 1.1 4.5 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tl">Expedientes</span><span class="ts">Pacientes</span></button>
+    <button class="tab" role="tab" id="tab-agenda" data-tab="agenda" aria-selected="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">Agenda</span><span class="ts">Agenda</span></button>
+    <button class="tab" role="tab" id="tab-pos" data-tab="pos" aria-selected="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">POS</span><span class="ts">POS</span></button>
+    <button class="tab" role="tab" id="tab-inventario" data-tab="inventario" aria-selected="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">Inventario</span><span class="ts">Invent.</span></button>
     <button class="tab" role="tab" id="tab-mensajes" data-tab="mensajes" aria-selected="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 5.3 15A7.5 7.5 0 1 1 9 18.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="tl">Mensajes WhatsApp</span><span class="ts">Mensajes</span></button>
     <button class="tab" role="tab" id="tab-nps" data-tab="nps" aria-selected="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="tl">Encuesta NPS</span><span class="ts">NPS</span></button>
     <button class="tab" role="tab" id="tab-usuarios" data-tab="usuarios" aria-selected="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3.5 2.6 3.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tl">Usuarios</span><span class="ts">Equipo</span></button>
@@ -663,6 +722,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </section>
   <section class="step" id="exFicha" hidden>
     <div class="step-head"><span class="num"></span><div><h2 id="exTitle">Expediente</h2><p class="small muted" id="exSub"></p></div></div>
+    <div id="exFlujo" style="display:flex;flex-direction:column;gap:8px"></div>
     <form id="exForm" class="map" novalidate>
       <label>Nombre <em>*</em><input type="text" id="ex-nombre" autocomplete="off"></label>
       <label>Teléfono / WhatsApp<input type="tel" id="ex-telefono" placeholder="10 dígitos" autocomplete="off"></label>
@@ -776,6 +836,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </section>
   </div>
 
+  <div class="panel" id="panel-agenda" role="tabpanel" aria-labelledby="tab-agenda" hidden></div>
+  <div class="panel" id="panel-pos" role="tabpanel" aria-labelledby="tab-pos" hidden></div>
+  <div class="panel" id="panel-inventario" role="tabpanel" aria-labelledby="tab-inventario" hidden></div>
   <div class="panel" id="panel-usuarios" role="tabpanel" aria-labelledby="tab-usuarios" hidden>
   <section class="step" id="marcaBox">
     <div class="step-head"><span class="num"></span><div><h2>Logotipo</h2><p class="small muted">Aparece en el encabezado y en las fichas de receta.</p></div></div>
@@ -1898,12 +1961,15 @@ document.getElementById("themeBtn").onclick=()=>{ const sig={system:"light",ligh
 try{ setTheme(localStorage.getItem("ov-tema")||"system"); }catch(e){ setTheme("system"); }
 
 /* ================= Usuarios y permisos ================= */
-const SECCIONES=[["dashboard","Dashboard"],["carga","Carga de datos"],["expedientes","Expedientes"],["mensajes","Mensajes WhatsApp"],["nps","Encuesta NPS"],["usuarios","Usuarios"]];
-const ROLES={"Administrador":["dashboard","carga","expedientes","mensajes","nps","usuarios"],"Gerente":["dashboard","carga","expedientes","mensajes","nps"],
-  "Comunicación / CRM":["dashboard","expedientes","mensajes","nps"],"Recepción / Ventas":["carga","expedientes","mensajes","nps"],"Optometrista":["carga","expedientes","nps"]};
+const SECCIONES=[["dashboard","Dashboard"],["carga","Carga de datos"],["expedientes","Expedientes"],["agenda","Agenda"],["pos","POS"],["inventario","Inventario"],["mensajes","Mensajes WhatsApp"],["nps","Encuesta NPS"],["usuarios","Usuarios"]];
+const ROLES={"Administrador":["dashboard","agenda","expedientes","pos","inventario","carga","mensajes","nps","usuarios"],"Gerente":["dashboard","agenda","expedientes","pos","carga","mensajes","nps"],
+  "Comunicación / CRM":["dashboard","expedientes","mensajes","nps"],"Recepción / Ventas":["agenda","expedientes","pos","carga","mensajes","nps"],"Optometrista":["agenda","expedientes","carga","nps"]};
+/* La base de datos solo acepta estas combinaciones: Inventario es del Administrador; el POS, de quien vende */
+const SECC_SOLO={usuarios:[],inventario:[],pos:["Gerente","Recepción / Ventas"],agenda:["Gerente","Recepción / Ventas","Optometrista"]};
+const seccOk=(k,rol)=>!SECC_SOLO[k]||SECC_SOLO[k].includes(rol);
 let usuarios=[], me=null, current=null, editId=null, usuariosListos=false;
 $("#uRol").innerHTML=Object.keys(ROLES).map(r=>`<option>${esc(r)}</option>`).join("");
-const ROL_ACC={"Administrador":"Usuarios, logo, borrar cargas y respuestas, editar expedientes, reactivar bajas","Gerente":"Borrar cargas y respuestas, editar expedientes","Comunicación / CRM":"Solo consulta expedientes","Recepción / Ventas":"Editar expedientes","Optometrista":"Editar expedientes"};
+const ROL_ACC={"Administrador":"Usuarios, inventario, precios, cancelar notas, logo, borrar cargas y respuestas, editar expedientes, reactivar bajas","Gerente":"Borrar cargas y respuestas, editar expedientes","Comunicación / CRM":"Solo consulta expedientes","Recepción / Ventas":"Editar expedientes","Optometrista":"Editar expedientes"};
 const quien=()=> current ? current.nombre : "Sin usuario";
 const ACCIONES={encuesta:["Administrador"],logo:["Administrador"],borrarCarga:["Administrador","Gerente"],borrarNps:["Administrador","Gerente"],editarExp:["Administrador","Gerente","Recepción / Ventas","Optometrista"],reactivarBaja:["Administrador"],eliminarExp:["Administrador"],borrarRegistro:["Administrador","Gerente"],verCrecimiento:["Administrador","Gerente"]};
 function puede(a){ return !!current&&(ACCIONES[a]||[]).includes(current.rol); }
@@ -1916,7 +1982,7 @@ let permInfo=null, permBorrador=null;
 const esAdmin=()=>!!current&&current.rol==="Administrador";
 function aplicarPermisos(cfg){
   const r=(cfg&&cfg.roles)||PERM_DEF.roles, a=(cfg&&cfg.acciones)||PERM_DEF.acciones;
-  Object.keys(ROLES).forEach(rol=>{ if(rol==="Administrador") return; ROLES[rol]=(r[rol]||PERM_DEF.roles[rol]||[]).filter(k=>k!=="usuarios"); });
+  Object.keys(ROLES).forEach(rol=>{ if(rol==="Administrador") return; ROLES[rol]=(r[rol]||PERM_DEF.roles[rol]||[]).filter(k=>seccOk(k,rol)); });
   ACC_TXT.forEach(([k])=>{ const l=(a[k]||PERM_DEF.acciones[k]||[]).filter(rol=>rol!=="Administrador"&&(!SOLO_GERENTE.has(k)||rol==="Gerente")); ACCIONES[k]=["Administrador",...l]; });
 }
 function permActual(){ return {roles:JSON.parse(JSON.stringify(ROLES)),acciones:Object.fromEntries(ACC_TXT.map(([k])=>[k,[...(ACCIONES[k]||[])]]))}; }
@@ -1924,11 +1990,11 @@ function renderRoles(){
   const ed=esAdmin(); const p=permBorrador||permActual(); const rolesNo=Object.keys(ROLES).filter(r=>r!=="Administrador");
   const chk=(on,dis,attrs,label)=>ed?`<input type="checkbox" ${attrs} ${on?"checked":""} ${dis?"disabled":""} aria-label="${esc(label)}">`:(on?"✔":"—");
   $("#rolesTable").innerHTML=`<thead><tr><th>Rol</th>${SECCIONES.map(s=>`<th>${s[1]}</th>`).join("")}</tr></thead><tbody>`+
-    Object.keys(ROLES).map(r=>`<tr><td><b>${esc(r)}</b></td>${SECCIONES.map(([k])=>`<td style="text-align:center">${chk((p.roles[r]||[]).includes(k),r==="Administrador"||k==="usuarios",`data-r="${esc(r)}" data-s="${k}"`,r+" · "+k)}</td>`).join("")}</tr>`).join("")+`</tbody>`;
+    Object.keys(ROLES).map(r=>`<tr><td><b>${esc(r)}</b></td>${SECCIONES.map(([k])=>`<td style="text-align:center">${chk((p.roles[r]||[]).includes(k),r==="Administrador"||!seccOk(k,r),`data-r="${esc(r)}" data-s="${k}"`,r+" · "+k)}</td>`).join("")}</tr>`).join("")+`</tbody>`;
   $("#accTable").innerHTML=`<thead><tr><th>Rol</th>${ACC_TXT.map(([,l])=>`<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>`+
     Object.keys(ROLES).map(r=>`<tr><td><b>${esc(r)}</b></td>${ACC_TXT.map(([k,l])=>`<td style="text-align:center">${chk((p.acciones[k]||[]).includes(r),r==="Administrador"||(SOLO_GERENTE.has(k)&&r!=="Gerente"),`data-r="${esc(r)}" data-a="${k}"`,r+" · "+l)}</td>`).join("")}</tr>`).join("")+`</tbody>`;
   $("#permBar").hidden=!ed;
-  $("#permNota").textContent=(ed?"Marca o desmarca y guarda. El Administrador siempre tiene todo, para que nadie se quede sin acceso. Usuarios, logo y encuesta son solo del Administrador; borrar cargas, respuestas o expedientes solo puede darse al Gerente, porque la base de datos no deja borrar a otros roles.":"Solo el Administrador puede cambiar estos permisos.")+
+  $("#permNota").textContent=(ed?"Marca o desmarca y guarda. El Administrador siempre tiene todo, para que nadie se quede sin acceso. Usuarios, inventario, precios, logo y encuesta son solo del Administrador; el POS es de Gerente y Recepción / Ventas; borrar cargas, respuestas o expedientes solo puede darse al Gerente, porque la base de datos no deja borrar a otros roles.":"Solo el Administrador puede cambiar estos permisos.")+
     (permInfo&&permInfo.por?` Última modificación: ${fmtDate(permInfo.actualizado)} · ${permInfo.por}.`:" Por ahora son los sugeridos.");
   if(!ed) return;
   const leer=()=>{ const n={roles:{},acciones:{}}; Object.keys(ROLES).forEach(r=>n.roles[r]=r==="Administrador"?[...ROLES[r]]:[]);
@@ -2330,13 +2396,13 @@ function renderCrec(){
   const conVentas=V.map((v,j)=>[v,j]).filter(([v])=>v>0);
   const prom=conVentas.length?ventas/conVentas.length:0;
   const mejor=conVentas.slice().sort((a,b)=>b[0]-a[0])[0];
-  const C=D.cobros||{ef:Array(12).fill(0),tc:Array(12).fill(0),td:Array(12).fill(0),tr:Array(12).fill(0)};
+  const cPos=D.cobrosPos||{}, C=Object.fromEntries(["ef","tc","td","tr"].map(k=>[k,Array.from({length:12},(_,j)=>r2((+((D.cobros||{})[k]||[])[j]||0)+(+(cPos[k]||[])[j]||0)))]));
   const tot=k=>C[k].reduce((a,b)=>a+b,0);
   const cEf=tot("ef"), cTc=tot("tc"), cTd=tot("td"), cTr=tot("tr"), cAll=cEf+cTc+cTd+cTr;
   const ant=D.ventasAnt||Array(12).fill(0);
 
   $("#crTit").textContent=`Dashboard de crecimiento — ${A}`;
-  $("#crSub").textContent=`Actualizado ${D.actualizado?fmtDate(D.actualizado):"—"} con la sincronización automática de optivalle.`+(esActual?` Incluye ${MESES[mHoy]} acumulado al día ${diaHoy}.`:"");
+  $("#crSub").textContent=`Actualizado ${D.actualizado?fmtDate(D.actualizado):"—"} ${Object.keys(D.ordenes||{}).some(k=>k.startsWith("NV-"))?"con las ventas de optivalle y las notas del Asistente.":"con la sincronización automática de optivalle."}`+(esActual?` Incluye ${MESES[mHoy]} acumulado al día ${diaHoy}.`:"");
   const kp=a=>a.map(([l,v,s,c])=>`<div class="kpi ${c||""}"><span class="label">${esc(l)}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join("");
   // Mes en curso contra el mismo corte del mes anterior
   let cmpTxt="";
@@ -2570,7 +2636,7 @@ async function openExp(id){
   $("#exForm").querySelectorAll("input").forEach(i=>{ if(i.id!=="ex-folio") i.disabled=!edita; });
   $("#exSave").hidden=!edita; $("#exMsg").textContent=edita?"":"Tu rol solo puede consultar expedientes.";
   renderExp(); $("#exFicha").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
-  loadHist(id); renderFichaMsgs(); renderHistVis(); renderDist(); renderRegalo();
+  loadHist(id); renderFichaMsgs(); renderHistVis(); renderDist(); renderRegalo(); if(POS) POS.enExp();
 }
 async function loadHist(id){
   const el=$("#exHist"); el.innerHTML=`<p class="small muted">Cargando historial…</p>`;
@@ -2730,14 +2796,14 @@ function leeMaterial(txt){
   if(foto) p.push("fotocromático"); if(pol) p.push("polarizado"); if(hay(/\bneutro\b/)) p.push("neutro"); if(tin) p.push("con tinte"+(hay(/doble o triple/)?" doble o triple":hay(/triple/)?" triple":hay(/doble/)?" doble":""));
   if(foto||pol||tin){ const m=n.replace(/(filtro|luz) azul/g," "), cs=COLORES.filter(([x])=>new RegExp("\\b"+x+"\\b").test(m)); if(cs.length===1){ color=cs[0][1]; p.push(color); } else pideColor=true; }
   let t=p.join(" ")||String(txt).replace(/^\s*\[[^\]]*\]\s*/,"").trim(); t=t[0].toUpperCase()+t.slice(1);
-  if(hay(/medio par/)) t="Medio par · "+t;
+  if(hay(/medio par/)){ const oj=/medio par \((OD|OS)\)/i.exec(String(txt)); t=`Medio par${oj?" "+oj[1].toUpperCase():""} · ${t}`; }
   return {t,multi:!!multi,color,pideColor};
 }
 /* Modelo del armazón según la orden: quita "Armazón: Dama · Metálico" y deja marca, modelo y color. "Del cliente" se respeta. Vacío = se rellena a mano */
 function leeArmazon(txt){
   let t=(armN(txt)||"").replace(/^armaz[oó]n:\s*/i,"").replace(/^(caballero|dama|unisex|junior|ni[ñn][oa]|infantil)\s*·\s*/i,"").trim();
   if(/^l\s*\/\s*c\.?$/i.test(t)) return "";
-  t=t.replace(/^(met[aá]lico|pasta|sobrepuesto)\s+(?=\S)/i,"").replace(/^okti\s+[^,]*?\s+(?=okti,)/i,"");
+  t=t.replace(/^(met[aá]lico|pasta|sobrepuesto)\s+(?=\S)/i,"").replace(/^\((econ[oó]mica|intermedia|marcas|seguridad)\)\s*/i,"").replace(/^okti\s+[^,]*?\s+(?=okti,)/i,"");
   return t.split(",").map(p=>p.trim()).filter(p=>p&&!/^x+$/i.test(p)).join(", ").replace(/^x$/i,"");
 }
 const sinModelo=t=>/^(met[aá]lico|pasta|sobrepuesto)$/i.test(t);
@@ -3070,14 +3136,15 @@ function prTable(cols,rows,cls=""){
   return `<table class="pr-t ${cls}"><thead><tr>${cols.map(c=>`<th${c.w?` style="width:${c.w}"`:""}>${esc(c.l)}</th>`).join("")}</tr></thead><tbody>${
     rows.map(r=>`<tr>${cols.map(c=>`<td>${c.f?c.f(r):pv(r[c.k])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
-function printDoc(titulo,html,{sub="",landscape=false,unaHoja=false,receta=false}={}){
+function printDoc(titulo,html,{sub="",landscape=false,unaHoja=false,receta=false,nota=false}={}){
   let pa=$("#printArea"); if(!pa){ pa=document.createElement("div"); pa.id="printArea"; document.body.appendChild(pa); }
   const src=[$("#hdrLogo"),$("#logoImg")].map(i=>i&&!i.hidden&&i.getAttribute("src")).find(Boolean)||"/icon-192.png";
   const logo=`<img src="${esc(src)}" alt="Ópticas del Valle">`;
   pa.innerHTML=(landscape?`<style>@page{size:letter landscape;margin:10mm}</style>`:"")+
     `<div class="pr-head">${logo}<div class="pr-brand"><b>Ópticas del Valle</b><span>Blvd. Atlixco 3507, Local 18, Reserva Territorial Atlixcayotl, Puebla 72197 · WhatsApp 221 110 8551</span></div>
     <div class="pr-meta"><b>${esc(titulo)}</b>${sub?`<span>${esc(sub)}</span>`:""}<span>Impreso el ${esc(fmtDate(new Date().toISOString()))} · ${esc(quien())}</span></div></div>`+html;
-  pa.className=receta?"tk":"";
+  pa.className=receta?"tk":nota?"nt":"";
+  if(nota) pa.innerHTML=`<style>@page{size:auto;margin:4mm}</style><div class="nt-hd">${logo}<div><b>Ópticas del Valle</b><br>Blvd. Atlixco 3507, Local 18, Puebla<br>WhatsApp 221 110 8551</div></div><h2>${esc(titulo)}</h2>${html}`;
   /* size:auto = el papel de la impresora que se elija al imprimir */
   if(receta) pa.innerHTML=`<style>@page{size:auto;margin:3mm}</style><div class="hz"><div class="hz-h">${logo}<b>${esc(titulo)}</b></div>${html}</div>`;
   document.body.classList.add("printing");
@@ -3259,12 +3326,15 @@ function progRows(el,rows,empty){
 }
 let rzT=null; window.addEventListener("resize",()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ renderDash(); renderNps(); },200); });
 
+/* ================= Agenda, POS e Inventario (pos.js) ================= */
+const POS=window.odvPosInit&&sb?odvPosInit({$,esc,money,norm,ask,aviso,showTab:k=>showTab(k),openExp:id=>openExp(id),ymdOf,fmtDMY,telOf,cleanPhone,printDoc,prTable,sb,DB,refreshAll,expList:()=>expList,expMap:()=>expMap,exCur:()=>exCur,rol:()=>current&&current.rol,quien:()=>quien(),editaAgenda:()=>!!current&&["Administrador","Gerente","Recepción / Ventas","Optometrista"].includes(current.rol)}):null;
+
 /* ================= Pestañas ================= */
 function showTab(k){
-  const all=["dashboard","carga","expedientes","mensajes","nps","usuarios"]; if(!all.includes(k)) k="dashboard";
+  const all=SECCIONES.map(s=>s[0]); if(!all.includes(k)) k="dashboard";
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===k)));
   all.forEach(x=>$("#panel-"+x).hidden=x!==k);
-  if(k==="dashboard") renderDash(); if(k==="nps") renderNps();
+  if(k==="dashboard") renderDash(); if(k==="nps") renderNps(); if(POS) POS.pinta(k);
   try{ window.scrollTo({top:0}); }catch(e){}
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ showTab(b.dataset.tab); try{ history.replaceState(null,"","#"+b.dataset.tab); }catch(e){} });
@@ -3324,7 +3394,7 @@ $("#notifBarNo").onclick=()=>{ try{ localStorage.setItem("ov-notif-no","1"); }ca
 if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message",e=>{ if(e.data&&e.data.tipo==="abrir"&&e.data.tab) showTab(e.data.tab); });
 function iniciarAlertas(){ pintarAlertas(); if(pushOk()&&Notification.permission==="granted") guardarSuscripcion().catch(()=>{}); }
 function iniciarDatos(){
-  if(datosIniciados) return; datosIniciados=true; db=DB;
+  if(datosIniciados) return; datosIniciados=true; db=DB; if(POS) POS.inicia();
   db.collection("cargas").orderBy("fecha","desc").limit(200).onSnapshot(onCargas,()=>{});
   db.collection("nps").orderBy("fecha","desc").limit(1000).onSnapshot(s=>{ npsManual=s.docs.map(d=>({_id:d.id,...d.data()})); renderNps(); renderDash(); },()=>{});
   db.doc("config/encuesta").onSnapshot(s=>{ encuestaUrl=(s.exists&&s.data().url)||""; if(document.activeElement!==$("#encLink")) $("#encLink").value=encuestaUrl; if(tpl) renderSend(); },()=>{});
