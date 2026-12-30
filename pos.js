@@ -49,7 +49,14 @@ const horario=d=>{ const w=dow(d); return w===0?null:w===6?[540,840]:[540,1080];
 const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"), h12=t=>{ const [h,m]=t.split(":").map(Number); return `${h%12||12}:${String(m).padStart(2,"0")} ${h<12?"am":"pm"}`; };
 const horas=d=>{ const h=horario(d)||[540,1080], o=[]; for(let m=h[0];m<h[1];m+=MIN) o.push(hm(m)); return o; };
 const slot=c=>c.estado==="Cancelada"||!c.cons?null:`${c.fecha}|${c.hora}|${c.cons}`;
+/* Cierres que se repiten (semana, mes o siempre): un solo registro sin espacio propio. Las citas ya agendadas se respetan. */
+const DIAS=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"], REP={semana:"Toda la semana",mes:"Todo el mes",siempre:"Siempre"};
+const reglas=()=>citas.filter(c=>c.tipo==="bloqueo"&&c.rep&&c.estado!=="Cancelada");
+const cubre=(r,f,h,k)=>f>=r.desde&&(!r.hasta||f<=r.hasta)&&r.dias.includes(dow(f))&&h>=r.de&&h<r.a&&r.conss.includes(+k)&&!(r.excepto||[]).some(e=>e===`${f}|${k}`||e===`${f}|${h}|${k}`);
+const cerradoEn=(f,h,k)=>reglas().find(r=>cubre(r,f,h,k));
+const rango=(f,rep)=>{ if(rep==="semana"){ const w=dow(f)||7; return [f,masDias(f,6-w)]; } if(rep==="mes"){ const [y,m]=f.split("-").map(Number); return [f,`${f.slice(0,8)}${String(new Date(y,m,0).getDate()).padStart(2,"0")}`]; } return [f,null]; };
 async function guardaCita(id,c){
+  const ya=citas.find(x=>x.id===id), ns=slot(c); if(ns&&c.tipo!=="bloqueo"&&(!ya||ya.slot!==ns)){ const r=cerradoEn(c.fecha,c.hora,c.cons); if(r) throw new Error(`${r.motivo}: ese espacio está cerrado. Elige otra hora o ábrelo tocándolo en la agenda.`); }
   const d={...c,slot:slot(c),actualizado:new Date().toISOString(),por:A.quien()}; delete d.id;
   try{ await DB.collection("citas").doc(id).set(d); }catch(e){ throw new Error(e.code==="23505"?"Ese horario ya se ocupó. Elige otro.":"No se pudo guardar la cita. Revisa tu conexión."); }
   citas=citas.filter(x=>x.id!==id).concat([{id,...d}]); pintaAgenda();
@@ -74,14 +81,33 @@ async function nuevaCita(ini={},pac=null){
       await guardaCita(nid(),{fecha:v.fecha,hora:v.hora,cons:+v.cons,expId:x.id,nombre:x.nombre,telefono:telOf(x),motivo:v.motivo,notas:v.notas||null,estado:"Próxima",creado:new Date().toISOString(),creadoPor:A.quien()}); dia=v.fecha; pintaAgenda(); aviso(`Cita agendada: ${fmtDMY(v.fecha)}, ${h12(v.hora)}`); }});
 }
 async function bloqueo(c){
-  const hs=horas(c.fecha);
-  await ventana("Bloquear horario",`<label>Motivo<select name="motivo">${opt(["Horario de comida","Consultorio cerrado"])}</select></label><label>Consultorio<select name="cons">${opt([["1","Consultorio 1"],["2","Consultorio 2"]],String(c.cons||1))}</select></label><div class="pv-2"><label>Desde<select name="de">${opt(hs.map(h=>[h,h12(h)]),c.hora)}</select></label><label>Hasta<select name="a">${opt(hs.slice(1).concat([hm((horario(c.fecha)||[0,1080])[1])]).map(h=>[h,h12(h)]),hs[Math.min(hs.length-1,hs.indexOf(c.hora)+4)])}</select></label></div>`,
-    {ok:"Bloquear",valida:async v=>{ const l=hs.filter(h=>h>=v.de&&h<v.a); if(!l.length) throw new Error("La hora final debe ser después de la inicial.");
-      const oc=l.filter(h=>citas.some(x=>x.slot===`${c.fecha}|${h}|${v.cons}`)); if(oc.length) throw new Error(`Ya hay algo a las ${oc.map(h12).join(", ")}. Muévelo primero.`);
-      for(const h of l) await guardaCita(nid(),{tipo:"bloqueo",fecha:c.fecha,hora:h,cons:+v.cons,motivo:v.motivo,estado:"Bloqueo",creado:new Date().toISOString()}); }});
+  const hs=[]; for(let m=540;m<=1080;m+=MIN) hs.push(hm(m)); const i=Math.max(0,hs.indexOf(c.hora)); let avisado="";
+  const lee=v=>{ const rep=v.rep==="dia"?"":v.rep, conss=v.cons==="0"?[1,2]:[+v.cons]; if(!v.fecha) throw new Error("Elige desde qué día."); if(v.a<=v.de) throw new Error("La hora final debe ser después de la inicial.");
+    const [desde,hasta]=rep?rango(v.fecha,rep):[v.fecha,v.fecha], dias=rep?[1,2,3,4,5,6].filter(n=>v["d"+n]):[dow(v.fecha)]; if(rep&&!dias.length) throw new Error("Marca al menos un día.");
+    if(!rep&&!horario(v.fecha)) throw new Error("Los domingos no hay consulta."); if(hasta&&hasta<desde) throw new Error("Esa semana ya terminó. Elige el lunes siguiente.");
+    const r={rep,desde,hasta,dias,conss,de:v.de,a:v.a}; let hay=false; for(let f=desde,n=0;n<31&&(!hasta||f<=hasta);n++,f=masDias(f,1)) if(horario(f)&&horas(f).some(h=>cubre(r,f,h,conss[0]))) hay=true;
+    if(!hay) throw new Error("Ese horario no cae dentro de las horas de consulta de los días elegidos."); return r; };
+  const r=await ventana("Cerrar horario",`<label>Motivo<select name="motivo">${opt(["Horario de comida","Consultorio cerrado"])}</select></label><label>Consultorio<select name="cons">${opt([["1","Consultorio 1"],["2","Consultorio 2"],["0","Los dos consultorios"]],String(c.cons??1))}</select></label><div class="pv-2"><label>Desde las<select name="de">${opt(hs.slice(0,-1).map(h=>[h,h12(h)]),hs[Math.min(i,hs.length-2)])}</select></label><label>Hasta las<select name="a">${opt(hs.slice(1).map(h=>[h,h12(h)]),hs[Math.min(hs.length-1,i+4)])}</select></label></div>
+    <div class="pv-2"><label>Aplicar a<select name="rep">${opt([["dia","Solo este día"],["semana","Toda la semana"],["mes","Todo el mes"],["siempre","Siempre (sin fecha final)"]],"dia")}</select></label><label>A partir del<input type="date" name="fecha" value="${esc(c.fecha)}"></label></div>
+    <div data-dias hidden><span class="label">Días</span><div class="ag-dias">${[1,2,3,4,5,6].map(n=>`<label><input type="checkbox" name="d${n}" checked>${DIAS[n]}</label>`).join("")}</div></div><p class="small muted" data-res aria-live="polite"></p>`,
+    {ok:"Cerrar horario",al:(d,cierra,datos,err)=>{ const pinta=()=>{ err(""); avisado=""; const v=datos(); d.querySelector("[data-dias]").hidden=v.rep==="dia"; let t=""; try{ const r=lee(v); t=r.rep?`${r.hasta?`Del ${fmtDMY(r.desde)} al ${fmtDMY(r.hasta)}`:`Desde el ${fmtDMY(r.desde)}, sin fecha final`}: ${r.dias.map(n=>DIAS[n]).join(", ")}, de ${h12(r.de)} a ${h12(r.a)}.`:`${fmtDMY(r.desde)}, de ${h12(r.de)} a ${h12(r.a)}.`; }catch(x){ t=x.message; } d.querySelector("[data-res]").textContent=t; }; d.querySelector("form").addEventListener("change",pinta); pinta(); },
+     valida:async v=>{ const r=lee(v);
+      if(!r.rep){ const l=horas(r.desde).filter(h=>h>=r.de&&h<r.a).flatMap(h=>r.conss.map(k=>[h,k])), oc=l.filter(([h,k])=>cerradoEn(r.desde,h,k)||citas.some(x=>x.slot===`${r.desde}|${h}|${k}`)); if(oc.length) throw new Error(`Ya hay algo a las ${[...new Set(oc.map(([h])=>h12(h)))].join(", ")}. Muévelo primero.`);
+        for(const [h,k] of l) await guardaCita(nid(),{tipo:"bloqueo",fecha:r.desde,hora:h,cons:k,motivo:v.motivo,estado:"Bloqueo",creado:new Date().toISOString()}); return r; }
+      const oc=citas.filter(x=>x.slot&&x.tipo!=="bloqueo"&&cubre(r,x.fecha,x.hora,x.cons)).sort((p,q)=>p.slot<q.slot?-1:1);
+      if(oc.length&&!avisado){ avisado="si"; throw new Error(`Ya hay ${oc.length===1?"una cita":oc.length+" citas"} en ese horario: ${oc.slice(0,4).map(x=>`${x.nombre} (${fmtDMY(x.fecha)}, ${h12(x.hora)})`).join("; ")}${oc.length>4?"…":""}. Lo ya agendado se respeta. Toca otra vez «Cerrar horario» para cerrar lo demás.`); }
+      await guardaCita(nid(),{tipo:"bloqueo",...r,excepto:[],fecha:r.desde,hora:r.de,cons:0,motivo:v.motivo,estado:"Bloqueo",creado:new Date().toISOString()}); return r; }});
+  if(r){ dia=r.desde; pintaAgenda(); aviso(r.rep?`Horario cerrado: ${REP[r.rep].toLowerCase()}`:"Horario cerrado"); }
 }
-async function verCita(id){
-  const c=citas.find(x=>x.id===id); if(!c) return; const ed=A.editaAgenda();
+async function verRegla(c,s){
+  if(!A.editaAgenda()) return; const [h,k]=s.split("|"), f=dia;
+  const r=await ventana(c.motivo,`<p><b>${esc(REP[c.rep])}</b> · ${c.hasta?`del ${esc(fmtDMY(c.desde))} al ${esc(fmtDMY(c.hasta))}`:`desde el ${esc(fmtDMY(c.desde))}, sin fecha final`}<br>${c.dias.map(n=>DIAS[n]).join(", ")}, de ${h12(c.de)} a ${h12(c.a)} · ${c.conss.length>1?"Los dos consultorios":"Consultorio "+c.conss[0]}</p><p>¿Qué quieres abrir?</p><div class="ag-abre"><button class="btn ghost" type="button" data-q="esp">Solo las ${h12(h)} del ${esc(fmtDMY(f))}</button><button class="btn ghost" type="button" data-q="dia">Todo el ${esc(fmtDMY(f))}, consultorio ${esc(k)}</button><button class="btn danger" type="button" data-q="todo">Quitar este cierre en todas las fechas</button></div>`,
+    {ok:"",no:"Regresar",al:(d,cierra)=>$$("[data-q]",d).forEach(b=>b.onclick=()=>cierra(b.dataset.q))});
+  if(!r) return; const x=citas.find(q=>q.id===c.id)||c;
+  try{ await guardaCita(x.id,r==="todo"?{...x,estado:"Cancelada"}:{...x,excepto:[...(x.excepto||[]),r==="dia"?`${f}|${k}`:`${f}|${h}|${k}`]}); aviso(r==="todo"?"Se quitó el cierre":"Horario abierto"); }catch(e){ aviso(e.message,true); }
+}
+async function verCita(id,s){
+  const c=citas.find(x=>x.id===id); if(!c) return; const ed=A.editaAgenda(); if(c.rep) return s&&verRegla(c,s);
   if(c.tipo==="bloqueo"){ if(!ed) return; const junto=citas.filter(x=>x.tipo==="bloqueo"&&x.fecha===c.fecha&&x.cons===c.cons&&x.motivo===c.motivo&&x.slot);
     const r=await ventana(c.motivo,`<p>${esc(fmtDMY(c.fecha))}, ${h12(c.hora)} · Consultorio ${c.cons}</p>`,{ok:"Liberar este espacio",extra:junto.length>1?`<button class="btn ghost" type="button" data-t>Liberar los ${junto.length}</button>`:"",al:(d,cierra)=>{ const b=d.querySelector("[data-t]"); if(b) b.onclick=()=>cierra("todos"); }});
     if(!r) return; try{ for(const x of r==="todos"?junto:[c]) await guardaCita(x.id,{...x,estado:"Cancelada"}); }catch(e){ aviso(e.message,true); } return; }
@@ -99,11 +125,12 @@ function pintaAgenda(){
   const p=el("panel-agenda"); if(!p||p.hidden) return; const h=horario(dia), ed=A.editaAgenda();
   const lab=new Date(dia+"T12:00:00").toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const mapa={}; citas.forEach(c=>{ if(c.slot&&c.fecha===dia) mapa[c.hora+"|"+c.cons]=c; });
+  if(h) for(const t of horas(dia)) for(const k of [1,2]) if(!mapa[t+"|"+k]){ const r=cerradoEn(dia,t,k); if(r) mapa[t+"|"+k]={...r,hora:t}; }
   const chip=c=>c.tipo==="bloqueo"?`<button type="button" class="ag-b" data-c="${esc(c.id)}">${esc(c.motivo)}</button>`:`<button type="button" class="ag-c" data-c="${esc(c.id)}" ${ed?'draggable="true"':""} title="${esc(c.nombre+" · "+c.estado)}"><i style="background:${ESTC[c.estado]||"#888"}"></i><span>${esc(c.nombre)}</span></button>`;
   const re=citas.filter(c=>c.estado!=="Cancelada"&&c.tipo!=="bloqueo"&&!c.cons).sort((a,b)=>a.fecha<b.fecha?1:-1);
   const fuera=Object.values(mapa).filter(c=>!h||!horas(dia).includes(c.hora));
   const y=p.querySelector(".ag-g")?.scrollTop||0;
-  p.innerHTML=`<section class="step"><div class="ag-top"><div class="row"><button class="btn ghost sm" data-d="-1" type="button" aria-label="Día anterior">‹</button><button class="btn ghost sm" data-d="0" type="button">Hoy</button><button class="btn ghost sm" data-d="1" type="button" aria-label="Día siguiente">›</button><input type="date" value="${dia}" aria-label="Ir a la fecha"></div><h2>${esc(lab[0].toUpperCase()+lab.slice(1))}</h2>${ed?'<button class="btn sm" type="button" data-nueva>+ Nueva cita</button>':""}</div>
+  p.innerHTML=`<section class="step"><div class="ag-top"><div class="row"><button class="btn ghost sm" data-d="-1" type="button" aria-label="Día anterior">‹</button><button class="btn ghost sm" data-d="0" type="button">Hoy</button><button class="btn ghost sm" data-d="1" type="button" aria-label="Día siguiente">›</button><input type="date" value="${dia}" aria-label="Ir a la fecha"></div><h2>${esc(lab[0].toUpperCase()+lab.slice(1))}</h2>${ed?'<button class="btn ghost sm" type="button" data-cerrar>Cerrar horario</button><button class="btn sm" type="button" data-nueva>+ Nueva cita</button>':""}</div>
     <div class="ag-ley">${EST.map(e=>`<span><i style="background:${ESTC[e]}"></i>${e}</span>`).join("")}</div>
     ${h?`<div class="ag-g"><div class="ag-h"></div><div class="ag-h">Consultorio 1</div><div class="ag-h">Consultorio 2</div><div class="ag-h">Para reasignar (${re.length})</div>
       <div class="ag-re" data-re style="grid-row:2/span ${horas(dia).length}">${re.map(c=>`<div>${chip(c)}<span class="small muted">${esc(fmtDMY(c.fecha))}</span></div>`).join("")||'<p class="small muted">Las citas que no acudieron aparecen aquí para darles otra fecha.</p>'}</div>
@@ -112,7 +139,8 @@ function pintaAgenda(){
   const g=p.querySelector(".ag-g"); if(g) g.scrollTop=y;
   $$("[data-d]",p).forEach(b=>b.onclick=()=>{ dia=+b.dataset.d?masDias(dia,+b.dataset.d):hoy(); pintaAgenda(); }); p.querySelector("input[type=date]").onchange=e=>{ if(e.target.value){ dia=e.target.value; pintaAgenda(); } };
   const n=p.querySelector("[data-nueva]"); if(n) n.onclick=()=>{ const l=horas(dia).find(t=>!mapa[t+"|1"]&&(dia!==hoy()||t>=hm(new Date().getHours()*60))); nuevaCita({hora:l||"09:00"}); };
-  $$("[data-c]",p).forEach(b=>{ b.onclick=()=>verCita(b.dataset.c); b.ondragstart=e=>e.dataTransfer.setData("text/plain",b.dataset.c); });
+  const bc=p.querySelector("[data-cerrar]"); if(bc) bc.onclick=()=>bloqueo({fecha:dia,hora:"15:00",cons:0});
+  $$("[data-c]",p).forEach(b=>{ b.onclick=()=>verCita(b.dataset.c,b.parentNode.dataset.s); b.ondragstart=e=>e.dataTransfer.setData("text/plain",b.dataset.c); });
   $$(".ag-v",p).forEach(b=>b.onclick=()=>{ const [t,k]=b.parentNode.dataset.s.split("|"); nuevaCita({hora:t,cons:+k}); });
   if(ed) $$("[data-s],[data-re]",p).forEach(s=>{ s.ondragover=e=>{ e.preventDefault(); s.classList.add("over"); }; s.ondragleave=()=>s.classList.remove("over");
     s.ondrop=async e=>{ e.preventDefault(); s.classList.remove("over"); const c=citas.find(x=>x.id===e.dataTransfer.getData("text/plain")); if(!c) return; const [t,k]=(s.dataset.s||"").split("|");
