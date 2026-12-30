@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es-MX" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a9dcf5">
+<meta name="robots" content="noindex">
+<title>Agenda tu cita en Ópticas del Valle</title>
+<link rel="icon" type="image/png" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Montserrat,"Segoe UI",sans-serif;color:#0b0b0c;background:#fff;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}a{color:#0f5688}a:hover{color:#0b0b0c}button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid #0f5688;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:calc(14px + env(safe-area-inset-top)) 5% 14px}header img{width:168px;height:auto;display:block}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;font-weight:600;font-size:15px}nav a{color:#0b0b0c;text-decoration:none;padding:10px 0}
+footer{padding:32px 5% calc(32px + env(safe-area-inset-bottom))}.pie{max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;font-size:15px}.pie a{padding:10px 0}
+.hero{background:#a9dcf5;padding:48px 5% 56px}.in{max-width:1160px;margin:0 auto}.hero .in{display:flex;flex-wrap:wrap;gap:40px 56px;align-items:flex-start}
+.izq{flex:1 1 320px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:24px 32px}.izq>div{flex:1 1 300px;min-width:0;display:grid;gap:20px}h1{font-size:clamp(36px,5vw,46px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}.izq p{font-size:18px;max-width:26em}
+.cartel{width:clamp(170px,34vw,430px);max-width:100%;height:auto;display:block}
+.caja{flex:1 1 460px;min-width:0;background:#fff;border-radius:14px;padding:28px 24px}.paso{display:grid;gap:22px}.gr{display:grid;gap:10px}.caja h2{font-size:18px;line-height:1.25}.caja h2.g{font-size:22px}.caja h2.f{font-size:30px;line-height:1.15}
+.op{border:2px solid #b9c4ca;background:#fff;border-radius:8px;cursor:pointer;min-height:44px;font-weight:600;font-size:15px;padding:4px}.op[aria-pressed=true]{background:#0f5688;border-color:#0f5688;color:#fff}
+.mo{display:flex;flex-wrap:wrap;gap:8px}.mo .op{padding:8px 16px}.di{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.di .op{min-height:74px;display:grid;place-content:center;justify-items:center;line-height:1.15;font-size:13px;font-weight:500;padding:6px 2px}.di b{font-size:22px}
+.ho{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}.tu{font-size:14px;font-weight:600;color:#4a545b;margin-top:4px}
+.pri{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:8px;background:#0b0b0c;color:#fff;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;padding:8px 14px}.pri:hover{color:#fff}.pri:disabled{background:#5d666c;cursor:default}.sec{width:100%;min-height:48px;border:2px solid #0b0b0c;border-radius:8px;background:#fff;font-weight:600;cursor:pointer}
+.res{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#a9dcf5;border-radius:8px;padding:14px 16px;font-weight:600}.res button{min-height:44px;border:0;background:none;text-decoration:underline;font-weight:600;cursor:pointer;padding:0 4px}
+.ca{display:grid;gap:6px;font-weight:600;font-size:15px}.ca input{font-weight:400;font-size:16px;min-height:50px;width:100%;padding:8px 14px;border:2px solid #7c878e;border-radius:8px;background:#fff}.ca small{font-weight:400;color:#4a545b;font-size:14px}
+.ac{display:flex;gap:12px;align-items:flex-start;font-size:15px}.ac input{width:24px;height:24px;flex:none;margin:0;accent-color:#0f5688}.er{color:#a3160f;font-weight:600;font-size:15px}.er:empty{display:none}.mu{margin-bottom:18px;background:#fff3cf;border-radius:8px;padding:12px 14px;font-size:15px;font-weight:600}
+.trampa{position:absolute;left:-9999px}
+.vis,.ubi{padding:64px 5%}.vis h2,.ubi h2{font-size:34px;line-height:1.12;letter-spacing:-.01em}.vis .tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:32px 40px;margin-top:32px}.vis .tr>div{display:grid;gap:8px;align-content:start;border-top:4px solid #0b0b0c;padding-top:16px}.vis h3{font-size:20px}
+.ubi{background:#0b0b0c;color:#fff}.ubi .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:40px 56px}.ubi .in>div{display:grid;gap:14px;align-content:start}.ubi p,.fi{font-size:18px}.fi{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #4a545b;padding-bottom:12px}.fi:last-child{border:0}.ubi .bt{justify-self:start;display:flex;align-items:center;min-height:50px;padding:0 22px;border-radius:8px;background:#a9dcf5;color:#0b0b0c;font-weight:700;text-decoration:none}
+@media(max-width:560px){.hero{padding:32px 5% 40px}.caja{padding:22px 16px}.izq .cartel{display:none}}
+</style>
+</head>
+<body>
+<header><img src="/logo-odv.png" width="700" height="229" alt="Ópticas del Valle"><nav><a href="#visita">Tu visita</a><a href="#ubicacion">Ubicación</a><a href="https://wa.me/522211108551">WhatsApp</a></nav></header>
+<main>
+<section class="hero"><div class="in">
+<div class="izq"><div><h1>Agenda tu examen de la vista</h1><p>Elige el día y la hora que te acomoden. Te confirmamos por WhatsApp.</p></div>
+<svg viewBox="0 0 420 400" role="img" aria-label="Cartel de letras para examen de la vista, borroso, que se ve nítido a través de un lente" class="cartel">
+<defs>
+<filter id="odvBlur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4.2"></feGaussianBlur></filter>
+<clipPath id="odvLente"><circle cx="262" cy="232" r="108"></circle></clipPath>
+</defs>
+<rect x="38" y="18" width="332" height="372" rx="6" fill="#7dbfe0"></rect>
+<rect x="28" y="8" width="332" height="372" rx="6" fill="#ffffff"></rect>
+<g filter="url(#odvBlur)" fill="#0b0b0c" font-family="Montserrat, sans-serif" font-weight="700" text-anchor="middle">
+<text x="194" y="106" font-size="92">V</text>
+<text x="194" y="182" font-size="62" letter-spacing="22">E L</text>
+<text x="194" y="244" font-size="46" letter-spacing="18">O D P</text>
+<text x="194" y="296" font-size="34" letter-spacing="15">T C V A</text>
+<text x="194" y="338" font-size="24" letter-spacing="12">L E D O P</text>
+</g>
+<circle cx="262" cy="232" r="108" fill="#ffffff"></circle>
+<g clip-path="url(#odvLente)" fill="#0b0b0c" font-family="Montserrat, sans-serif" font-weight="700" text-anchor="middle">
+<text x="194" y="182" font-size="62" letter-spacing="22">E L</text>
+<text x="194" y="244" font-size="46" letter-spacing="18">O D P</text>
+<text x="194" y="296" font-size="34" letter-spacing="15">T C V A</text>
+<text x="194" y="338" font-size="24" letter-spacing="12">L E D O P</text>
+</g>
+<path d="M176 196 A94 94 0 0 1 226 144" fill="none" stroke="#a9dcf5" stroke-width="7" stroke-linecap="round"></path>
+<circle cx="262" cy="232" r="108" fill="none" stroke="#0b0b0c" stroke-width="13"></circle>
+<path d="M368 214 C384 200 400 198 416 204" fill="none" stroke="#0b0b0c" stroke-width="13" stroke-linecap="round"></path>
+</svg></div>
+<div class="caja" id="caja">
+<p class="mu" id="mu" hidden></p>
+<div id="p0" class="paso"><p id="carga" role="status">Buscando horarios libres…</p><a class="pri" id="waCarga" href="https://wa.me/522211108551" hidden>Escribir por WhatsApp</a></div>
+<div id="p1" class="paso" hidden>
+<div class="gr"><h2>¿Qué necesitas?</h2><div class="mo" id="mo"></div></div>
+<div class="gr"><h2>Elige el día</h2><div class="di" id="di"></div></div>
+<div class="gr"><h2>Elige la hora</h2><div class="gr" id="ho"></div></div>
+<button class="pri" id="sig" type="button" disabled></button></div>
+<form id="p2" class="paso" hidden novalidate>
+<div class="res"><span data-res></span><button type="button" id="cam">Cambiar</button></div>
+<h2 class="g">¿A nombre de quién?</h2>
+<label class="ca">Nombre completo del paciente<input id="nom" autocomplete="name" maxlength="80"></label>
+<label class="ca">WhatsApp, a 10 dígitos<input id="tel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="18"></label>
+<label class="ca">Comentario (opcional)<input id="nota" maxlength="200"><small>Por ejemplo, si vienes con un niño. Lo de tu salud lo vemos en consulta.</small></label>
+<label class="trampa" aria-hidden="true">No llenar<input id="tr" tabindex="-1" autocomplete="off"></label>
+<label class="ac"><input id="ace" type="checkbox"><span>Acepto el <a href="/aviso-de-privacidad" target="_blank" rel="noopener">aviso de privacidad</a> y que me escriban por WhatsApp sobre esta cita.</span></label>
+<p class="er" id="er" role="alert"></p>
+<button class="pri" id="env" type="submit">Agendar mi cita</button></form>
+<div id="p3" class="paso" hidden tabindex="-1">
+<svg viewBox="0 0 72 72" aria-hidden="true" width="72" height="72"><circle cx="36" cy="36" r="36" fill="#a9dcf5"/><path d="M21 37 L32 48 L52 26" fill="none" stroke="#0b0b0c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h2 class="f" id="fin"></h2><div style="font-size:18px"><p style="font-weight:700" data-res></p><p id="quien"></p><p>Blvd. Atlixco 3507, Local 18, Puebla</p></div>
+<p id="luego"></p><a class="pri" href="https://wa.me/522211108551">Escribir por WhatsApp</a><button class="sec" id="otra" type="button">Agendar otra cita</button></div>
+</div></div></section>
+<section class="vis" id="visita"><div class="in"><h2>Prepara tu visita</h2><div class="tr">
+<div><h3>Trae tus lentes actuales</h3><p>Y tu última receta, si la tienes. Sirven para comparar tu graduación.</p></div>
+<div><h3>¿Usas lentes de contacto?</h3><p>Avísanos por WhatsApp antes de tu cita para decirte cuánto tiempo antes debes quitártelos.</p></div>
+<div><h3>Llega unos minutos antes</h3><p>Así registramos tus datos y entras a tiempo. Si se te complica, escríbenos y buscamos otra hora.</p></div></div></div></section>
+<section class="ubi" id="ubicacion"><div class="in">
+<div><h2>Dónde estamos</h2><p>Blvd. Atlixco 3507, Local 18<br>Reserva Territorial Atlixcáyotl<br>Concepción la Cruz, Puebla, C.P. 72197</p><a class="bt" href="https://www.google.com/maps/search/?api=1&amp;query=Blvd.+Atlixco+3507+Local+18+Concepcion+la+Cruz+72197+Puebla">Cómo llegar</a></div>
+<div><h2>Horario</h2><div class="fi"><span>Lunes a viernes</span><b>9 am a 6 pm</b></div><div class="fi"><span>Sábado</span><b>9 am a 2 pm</b></div><div class="fi"><span>Domingo</span><b>Cerrado</b></div></div></div></section>
+</main>
+<footer><div class="pie"><b>WhatsApp 221 110 8551</b><a href="https://www.instagram.com/opticasdelvallepuebla">Instagram</a><a href="https://www.facebook.com/profile.php?id=61592258716035">Facebook</a><a href="/aviso-de-privacidad">Aviso de privacidad</a></div></footer>
+<script>window.odvSoloAnimacion=true;</script>
+<script src="/estaciones.js"></script>
+<script>
+(()=>{
+"use strict";
+const API="https://mxlmobpziadhpxwpxerr.supabase.co/rest/v1/rpc/", KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14bG1vYnB6aWFkaHB4d3B4ZXJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MzU3MDUsImV4cCI6MjEwMDUxMTcwNX0.MUd_qyCv7cxOwOBLF_m-awL6HhE2fEYblI9G5JhY5aY";
+const $=i=>document.getElementById(i), MUESTRA=new URLSearchParams(location.search).has("muestra");
+const MOT=["Examen de la vista","Lentes de contacto","Ajuste de lentes"];
+let dias=[], abierta=false, mot=MOT[0], dia=0, hora=null;
+async function rpc(fn,p){
+  let r; try{ r=await fetch(API+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY,Authorization:"Bearer "+KEY},body:JSON.stringify(p?{p}:{})}); }catch(e){ throw new Error("No hay conexión. Inténtalo de nuevo."); }
+  const j=await r.json().catch(()=>null); if(!r.ok){ const e=new Error(j&&j.code==="P0001"?j.message:"No se pudo completar. Inténtalo de nuevo o escríbenos por WhatsApp."); throw e; } return j; }
+const f=(d,o)=>new Date(d+"T12:00:00").toLocaleDateString("es-MX",o), h12=t=>{ const [h,m]=t.split(":").map(Number); return `${h%12||12}:${String(m).padStart(2,"0")}`; }, ap=t=>+t.slice(0,2)<12?"am":"pm";
+const resumen=()=>{ const l=f(dias[dia].f,{weekday:"long",day:"numeric",month:"long"}); return `${mot}. ${l[0].toUpperCase()+l.slice(1)}, ${h12(hora)} ${ap(hora)}`; };
+function boton(t,on,al,extra){ const b=document.createElement("button"); b.type="button"; b.className="op"; b.innerHTML=t; b.setAttribute("aria-pressed",String(on)); if(extra) b.setAttribute("aria-label",extra); b.onclick=al; return b; }
+function pinta(){
+  $("mo").replaceChildren(...MOT.map(m=>boton(m,m===mot,()=>{ mot=m; pinta(); })));
+  $("di").replaceChildren(...dias.map((d,i)=>boton(`<span>${f(d.f,{weekday:"short"}).replace(".","")}</span><b>${+d.f.slice(8)}</b><span>${f(d.f,{month:"short"}).replace(".","")}</span>`,i===dia,()=>{ dia=i; hora=null; pinta(); },f(d.f,{weekday:"long",day:"numeric",month:"long"}))));
+  const c=[]; for(const [t,l] of [["Mañana",dias[dia].h.filter(h=>h<"12")],["Tarde",dias[dia].h.filter(h=>h>="12")]]) if(l.length){ const p=document.createElement("p"); p.className="tu"; p.textContent=t; const g=document.createElement("div"); g.className="ho"; g.append(...l.map(h=>boton(h12(h),h===hora,()=>{ hora=h; pinta(); },`${h12(h)} ${ap(h)}`))); c.push(p,g); }
+  $("ho").replaceChildren(...c); $("sig").disabled=!hora; $("sig").textContent=hora?`Continuar: ${h12(hora)} ${ap(hora)}`:"Elige una hora para continuar";
+}
+function ve(n){ for(let i=0;i<4;i++) $("p"+i).hidden=i!==n; if(hora) document.querySelectorAll("[data-res]").forEach(e=>e.textContent=resumen()); if(n>1&&!MUESTRA) $("mu").hidden=true; if(n>1) $("caja").scrollIntoView({block:"start"}); }
+function muestra(){ const o=[],d=new Date(); d.setHours(12,0,0,0); while(o.length<10){ d.setDate(d.getDate()+1); const w=d.getDay(); if(!w||(d.getDate()===1&&!d.getMonth())||(d.getDate()===25&&d.getMonth()===11)) continue; const h=[]; for(let m=540;m<(w===6?840:1080);m+=15) if((m<900||m>=960)&&(m/15+d.getDate())%7) h.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")); o.push({f:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,h}); } return {abierta:false,dias:o}; }
+async function carga(){
+  try{ const r=MUESTRA?muestra():await rpc("odv_cita_libres"); dias=r.dias||[]; abierta=r.abierta===true; if(r.temporada&&window.odvTemporada) odvTemporada.recibe(r.temporada); }
+  catch(e){ $("carga").textContent="No pudimos cargar los horarios. Escríbenos y te agendamos."; $("waCarga").hidden=false; ve(0); return; }
+  if(!abierta&&!MUESTRA){ $("carga").textContent="La agenda en línea abre pronto. Mientras tanto, escríbenos y te agendamos."; $("waCarga").hidden=false; ve(0); return; }
+  if(!dias.length){ $("carga").textContent="Por ahora no hay horarios libres en línea. Escríbenos y buscamos uno."; $("waCarga").hidden=false; ve(0); return; }
+  $("mu").hidden=!MUESTRA; $("mu").textContent="Página de prueba: los horarios son de muestra y ninguna cita se guarda."; dia=0; hora=null; pinta(); ve(1);
+}
+$("sig").onclick=()=>{ if(hora){ $("er").textContent=""; ve(2); } }; $("cam").onclick=()=>ve(1);
+$("otra").onclick=()=>{ $("p2").reset(); ve(0); carga(); };
+$("p2").onsubmit=async e=>{ e.preventDefault(); const n=$("nom").value.trim(), t=$("tel").value.replace(/\D/g,"").replace(/^52(?=\d{10}$)/,""), er=x=>{ $("er").textContent=x; };
+  if(n.length<5) return er("Escribe el nombre completo."); if(t.length!==10) return er("El WhatsApp debe tener 10 dígitos."); if(!$("ace").checked) return er("Falta aceptar el aviso de privacidad."); er("");
+  if($("tr").value) return; const b=$("env"); b.disabled=true; b.textContent="Agendando…";
+  try{ if(!MUESTRA) await rpc("odv_cita_agendar",{nombre:n,telefono:t,nota:$("nota").value.trim(),motivo:mot,fecha:dias[dia].f,hora,acepta:true});
+    $("quien").textContent=n; $("fin").textContent=MUESTRA?"Así se verá tu cita agendada":"Tu cita quedó agendada"; $("luego").textContent=MUESTRA?"Fue una prueba: no se guardó nada.":"Te escribiremos por WhatsApp para confirmarla. Si necesitas cambiarla o cancelarla, avísanos por ahí mismo."; ve(3); $("p3").focus({preventScroll:true}); }
+  catch(x){ er(x.message); if(/ocupar/.test(x.message)){ await carga(); if(!$("p1").hidden){ $("mu").hidden=false; $("mu").textContent=x.message; } } }
+  b.disabled=false; b.textContent="Agendar mi cita"; };
+carga();
+})();
+</script>
+</body>
+</html>

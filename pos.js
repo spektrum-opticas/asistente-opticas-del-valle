@@ -32,8 +32,8 @@ function ventana(t,html,{ok="Guardar",no="Cancelar",al=null,valida=null,extra=""
 const opt=(l,v)=>l.map(o=>{ const [k,t]=Array.isArray(o)?o:[o,o]; return `<option value="${esc(k)}"${k===v?" selected":""}>${esc(t)}</option>`; }).join("");
 const buscaPac=(q,n=8)=>{ const t=norm(q); if(t.length<2) return []; return A.expList().filter(x=>norm([x.nombre,x.telefono,x.folio].filter(Boolean).join(" ")).includes(t)).slice(0,n); };
 const subPac=x=>[x.folio,telOf(x),x.fechaNacimiento?"nac. "+fmtDMY(x.fechaNacimiento):""].filter(Boolean).join(" · ");
-async function altaPaciente(nombre=""){
-  const r=await ventana("Nuevo paciente",`<label>Nombre completo<input name="nombre" value="${esc(nombre)}" autocomplete="off"></label><label>Teléfono / WhatsApp<input name="telefono" type="tel" placeholder="10 dígitos" autocomplete="off"></label><label>Fecha de nacimiento<input name="fechaNacimiento" type="date"></label><p class="small muted">Recibe un folio AV. Si después llega el mismo paciente desde optivalle, la app te propondrá unirlos.</p>`,
+async function altaPaciente(nombre="",tel=""){
+  const r=await ventana("Nuevo paciente",`<label>Nombre completo<input name="nombre" value="${esc(nombre)}" autocomplete="off"></label><label>Teléfono / WhatsApp<input name="telefono" type="tel" value="${esc(tel)}" placeholder="10 dígitos" autocomplete="off"></label><label>Fecha de nacimiento<input name="fechaNacimiento" type="date"></label><p class="small muted">Recibe un folio AV. Si después llega el mismo paciente desde optivalle, la app te propondrá unirlos.</p>`,
     {ok:"Crear expediente",valida:async v=>{ const o=await rpc("odv_pos_paciente",v); return {...o,nombre:v.nombre,telefono:cleanPhone(v.telefono)||null}; }});
   if(!r) return null;
   if(r.existe) aviso("Ese paciente ya tenía expediente; se usará el que existe.");
@@ -66,10 +66,10 @@ const camposHora=(c)=>`<div class="pv-2"><label>Fecha<input type="date" name="fe
 const ligaHora=d=>{ const f=d.querySelector("[name=fecha]"),h=d.querySelector("[name=hora]"); f.onchange=()=>{ if(!f.value) return; const v=h.value; h.innerHTML=opt(horas(f.value).map(x=>[x,h12(x)]),v); }; };
 const revisaHora=v=>{ if(!v.fecha) throw new Error("Elige la fecha."); if(v.cons!=="0"&&!horario(v.fecha)) throw new Error("Los domingos no hay consulta."); };
 /* Selector de paciente dentro de una ventana */
-function selPac(d,sel,alCambiar){ const q=d.querySelector("[data-pq]"),l=d.querySelector("[data-pl]"); let x=sel||null;
+function selPac(d,sel,alCambiar,tel=""){ const q=d.querySelector("[data-pq]"),l=d.querySelector("[data-pl]"); let x=sel||null;
   const pinta=()=>{ if(x){ l.innerHTML=`<div class="pv-sel"><div><b>${esc(x.nombre)}</b><span class="small muted">${esc(subPac(x))}</span></div><button class="btn ghost sm" type="button">Cambiar</button></div>`; q.hidden=true; l.querySelector("button").onclick=()=>{ x=null; q.hidden=false; q.value=""; pinta(); q.focus(); alCambiar&&alCambiar(null); }; return; }
     const r=buscaPac(q.value); l.innerHTML=r.map((p,i)=>`<button type="button" class="pv-op" data-i="${i}"><b>${esc(p.nombre)}</b><span class="small muted">${esc(subPac(p))}</span></button>`).join("")+(norm(q.value).length>2?`<button type="button" class="pv-op nuevo" data-n>+ Crear expediente de «${esc(q.value.trim())}»</button>`:"");
-    $$("[data-i]",l).forEach(b=>b.onclick=()=>{ x=r[+b.dataset.i]; pinta(); alCambiar&&alCambiar(x); }); const n=l.querySelector("[data-n]"); if(n) n.onclick=async()=>{ const p=await altaPaciente(q.value.trim()); if(p){ x=p; pinta(); alCambiar&&alCambiar(x); } }; };
+    $$("[data-i]",l).forEach(b=>b.onclick=()=>{ x=r[+b.dataset.i]; pinta(); alCambiar&&alCambiar(x); }); const n=l.querySelector("[data-n]"); if(n) n.onclick=async()=>{ const p=await altaPaciente(q.value.trim(),tel); if(p){ x=p; pinta(); alCambiar&&alCambiar(x); } }; };
   q.oninput=pinta; pinta(); return ()=>x; }
 const PQ=`<div><span class="label">Paciente</span><input class="search" type="search" data-pq placeholder="Nombre, teléfono o folio" autocomplete="off" aria-label="Buscar paciente" style="width:100%"><div data-pl class="pv-l"></div></div>`;
 async function nuevaCita(ini={},pac=null){
@@ -106,17 +106,24 @@ async function verRegla(c,s){
   if(!r) return; const x=citas.find(q=>q.id===c.id)||c;
   try{ await guardaCita(x.id,r==="todo"?{...x,estado:"Cancelada"}:{...x,excepto:[...(x.excepto||[]),r==="dia"?`${f}|${k}`:`${f}|${h}|${k}`]}); aviso(r==="todo"?"Se quitó el cierre":"Horario abierto"); }catch(e){ aviso(e.message,true); }
 }
+/* Citas hechas en la página pública: se confirman por WhatsApp y se ligan a un expediente */
+const porConfirmar=()=>citas.filter(c=>c.web&&!c.confirmada&&c.slot&&c.estado==="Próxima"&&c.fecha>=hoy()).sort((a,b)=>a.slot<b.slot?-1:1);
+const msgCita=c=>`¡Hola, *${c.nombre.split(" ")[0]}*! 👋\n\nTe escribimos de *Ópticas del Valle* para confirmar tu cita:\n\n📅 ${new Date(c.fecha+"T12:00:00").toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"})}\n🕐 ${h12(c.hora)}\n👓 ${c.motivo}\n📍 Blvd. Atlixco 3507, Local 18, Reserva Territorial Atlixcáyotl, Puebla\n\n¿Nos confirmas tu asistencia? Si necesitas cambiarla, respóndenos por aquí.\n\nInstagram: instagram.com/opticasdelvallepuebla\nFacebook: facebook.com/profile.php?id=61592258716035`;
+async function ligaCita(c){ let get; const r=await ventana("Expediente de la cita",`<p>Agendó en la página como <b>${esc(c.nombre)}</b>${c.telefono?" · "+esc(c.telefono):""}.</p>${PQ}`,{ok:"Ligar a la cita",al:d=>{ const q=d.querySelector("[data-pq]"); q.value=c.nombre; get=selPac(d,null,null,c.telefono||""); },
+  valida:async()=>{ const x=get(); if(!x) throw new Error("Elige o crea al paciente."); const y=citas.find(q=>q.id===c.id)||c; await guardaCita(c.id,{...y,expId:x.id,nombre:x.nombre,telefono:telOf(x)||y.telefono}); }}); if(r){ aviso("Expediente ligado"); verCita(c.id); } }
 async function verCita(id,s){
   const c=citas.find(x=>x.id===id); if(!c) return; const ed=A.editaAgenda(); if(c.rep) return s&&verRegla(c,s);
   if(c.tipo==="bloqueo"){ if(!ed) return; const junto=citas.filter(x=>x.tipo==="bloqueo"&&x.fecha===c.fecha&&x.cons===c.cons&&x.motivo===c.motivo&&x.slot);
     const r=await ventana(c.motivo,`<p>${esc(fmtDMY(c.fecha))}, ${h12(c.hora)} · Consultorio ${c.cons}</p>`,{ok:"Liberar este espacio",extra:junto.length>1?`<button class="btn ghost" type="button" data-t>Liberar los ${junto.length}</button>`:"",al:(d,cierra)=>{ const b=d.querySelector("[data-t]"); if(b) b.onclick=()=>cierra("todos"); }});
     if(!r) return; try{ for(const x of r==="todos"?junto:[c]) await guardaCita(x.id,{...x,estado:"Cancelada"}); }catch(e){ aviso(e.message,true); } return; }
   const x=A.expMap()[c.expId];
-  const r=await ventana(c.nombre,`<p class="small muted">${esc(c.motivo||"")}${c.telefono?" · "+esc(c.telefono):""}${c.notas?"<br>"+esc(c.notas):""}</p><label>Estado<select name="estado" ${ed?"":"disabled"}>${opt(EST,c.estado)}</select></label>${camposHora(c)}<div class="row">${x?`<button class="btn sm" type="button" data-go="exp">Abrir expediente</button>${vende()?'<button class="btn sm" type="button" data-go="pos">Cobrar en POS</button>':""}`:'<span class="small muted">Su expediente ya no existe.</span>'}</div>`,
+  const r=await ventana(c.nombre,`<p class="small muted">${esc(c.motivo||"")}${c.telefono?" · "+esc(c.telefono):""}${c.notas?"<br>"+esc(c.notas):""}</p><label>Estado<select name="estado" ${ed?"":"disabled"}>${opt(EST,c.estado)}</select></label>${camposHora(c)}<div class="row">${x?`<button class="btn sm" type="button" data-go="exp">Abrir expediente</button>${vende()?'<button class="btn sm" type="button" data-go="pos">Cobrar en POS</button>':""}`:`${ed?'<button class="btn sm" type="button" data-go="lig">Buscar o crear expediente</button>':""}<span class="small muted">${c.web&&!c.expId?"Hecha en la página de citas; aún no tiene expediente ligado.":"Su expediente ya no existe."}</span>`}${ed&&c.web&&cleanPhone(c.telefono)&&c.slot?`<button class="btn ghost sm" type="button" data-go="wa">${c.confirmada?"Escribir otra vez por WhatsApp":"Confirmar por WhatsApp"}</button>`:""}</div>`,
     {ok:ed?"Guardar":"",extra:ed?'<button class="btn danger" type="button" data-go="del" style="margin-right:auto">Cancelar cita</button>':"",no:"Cerrar",al:(d,cierra)=>{ ligaHora(d); $$("[data-go]",d).forEach(b=>b.onclick=()=>cierra({go:b.dataset.go})); },
      valida:async v=>{ revisaHora(v); const n={...c,estado:v.estado,fecha:v.fecha,hora:v.hora,cons:+v.cons}; const movio=n.fecha!==c.fecha||n.hora!==c.hora||n.cons!==c.cons;
       if(v.estado==="No acudió"&&!movio) n.cons=0; else if(movio&&c.estado==="No acudió"&&n.cons) n.estado=v.estado==="No acudió"?"Próxima":v.estado; await guardaCita(c.id,n); }});
   if(!r||!r.go) return;
+  if(r.go==="lig") return ligaCita(c);
+  if(r.go==="wa"){ window.open(`https://api.whatsapp.com/send/?phone=52${cleanPhone(c.telefono)}&text=${encodeURIComponent(msgCita(c))}`,"_blank","noopener"); if(!c.confirmada) guardaCita(c.id,{...c,confirmada:new Date().toISOString()}).catch(e=>aviso(e.message,true)); return; }
   if(r.go==="exp"){ if(ed&&c.fecha===hoy()&&["Próxima","Llegó"].includes(c.estado)) guardaCita(c.id,{...c,estado:"En consulta"}).catch(()=>{}); showTab("expedientes"); openExp(c.expId); }
   if(r.go==="pos"){ if(ed&&["Próxima","Llegó","En consulta"].includes(c.estado)) guardaCita(c.id,{...c,estado:"Piso de ventas"}).catch(()=>{}); venderA(c.expId,c.id); }
   if(r.go==="del"&&await ask("¿Cancelar esta cita?",`<p><b>${esc(c.nombre)}</b> · ${esc(fmtDMY(c.fecha))}, ${h12(c.hora)}</p><p>El horario queda libre.</p>`,"Cancelar cita","Regresar",true)) guardaCita(c.id,{...c,estado:"Cancelada"}).then(()=>aviso("Cita cancelada")).catch(e=>aviso(e.message,true));
@@ -129,8 +136,9 @@ function pintaAgenda(){
   const chip=c=>c.tipo==="bloqueo"?`<button type="button" class="ag-b" data-c="${esc(c.id)}">${esc(c.motivo)}</button>`:`<button type="button" class="ag-c" data-c="${esc(c.id)}" ${ed?'draggable="true"':""} title="${esc(c.nombre+" · "+c.estado)}"><i style="background:${ESTC[c.estado]||"#888"}"></i><span>${esc(c.nombre)}</span></button>`;
   const re=citas.filter(c=>c.estado!=="Cancelada"&&c.tipo!=="bloqueo"&&!c.cons).sort((a,b)=>a.fecha<b.fecha?1:-1);
   const fuera=Object.values(mapa).filter(c=>!h||!horas(dia).includes(c.hora));
-  const y=p.querySelector(".ag-g")?.scrollTop||0;
+  const web=porConfirmar(), y=p.querySelector(".ag-g")?.scrollTop||0;
   p.innerHTML=`<section class="step"><div class="ag-top"><div class="row"><button class="btn ghost sm" data-d="-1" type="button" aria-label="Día anterior">‹</button><button class="btn ghost sm" data-d="0" type="button">Hoy</button><button class="btn ghost sm" data-d="1" type="button" aria-label="Día siguiente">›</button><input type="date" value="${dia}" aria-label="Ir a la fecha"></div><h2>${esc(lab[0].toUpperCase()+lab.slice(1))}</h2>${ed?'<button class="btn ghost sm" type="button" data-cerrar>Cerrar horario</button><button class="btn sm" type="button" data-nueva>+ Nueva cita</button>':""}</div>
+    ${web.length?`<div class="ag-web"><b>Citas de la página por confirmar (${web.length})</b>${web.map(c=>`<div>${chip(c)}<span class="small muted">${esc(fmtDMY(c.fecha))}, ${h12(c.hora)}</span></div>`).join("")}</div>`:""}
     <div class="ag-ley">${EST.map(e=>`<span><i style="background:${ESTC[e]}"></i>${e}</span>`).join("")}</div>
     ${h?`<div class="ag-g"><div class="ag-h"></div><div class="ag-h">Consultorio 1</div><div class="ag-h">Consultorio 2</div><div class="ag-h">Para reasignar (${re.length})</div>
       <div class="ag-re" data-re style="grid-row:2/span ${horas(dia).length}">${re.map(c=>`<div>${chip(c)}<span class="small muted">${esc(fmtDMY(c.fecha))}</span></div>`).join("")||'<p class="small muted">Las citas que no acudieron aparecen aquí para darles otra fecha.</p>'}</div>
@@ -292,7 +300,7 @@ function impEnt(n){ const e=n.entregado||{}, dato=(l,v)=>`<div class="nv-d"><spa
   <section class="nv-ar"><h3>Producto entregado</h3><table class="nt-gr nt-it"><thead><tr><th>Código</th><th>Artículo</th><th>Cant.</th></tr></thead><tbody>${n.items.map(i=>`<tr><td>${esc(i.codigo||"—")}</td><td>${esc(ln(i))}</td><td>${i.cant}</td></tr>`).join("")}</tbody></table>
   <div class="nt-ch nt-l">${n.items.map(i=>`<div>${i.cant} × ${esc(ln(i).slice(0,150))}</div>`).join("")}${n.armazonCliente?`<div>Armazón del paciente: ${esc(n.armazonCliente)}</div>`:""}</div>${n.armazonCliente?`<p class="nt-gr nv-ac">Armazón del paciente: ${esc(n.armazonCliente)}</p>`:""}</section>
   <div class="nv-cu"><div class="nv-to">${fila("Total",$m(n.total),"g")}${fila("Pagado",$m(n.pagado))}${fila("Saldo",$m(n.saldo),"s")}</div></div>
-  <div class="nt-bl nv-f nv-re"><p>Recibí en perfecto estado el producto solicitado.</p><div class="nv-fs"><div><div class="nt-fi">${e.recibe?esc(e.recibe):""}</div><span>Nombre de quien recibe</span></div><div><div class="nt-fi"></div><span>Firma de quien recibe</span></div></div></div>`,{nota:"nv"}); }
+  <div class="nt-bl nv-f nv-re"><p class="nv-ga"><b>Aviso de Privacidad:</b> Declaro haber sido informado(a) y acepto el Aviso de Privacidad de Ópticas del Valle. Autorizo el tratamiento de mis datos personales para la prestación de servicios ópticos, conforme a la LFPDPPP.</p><p>Recibí en perfecto estado el producto solicitado.</p><div class="nv-fs"><div><div class="nt-fi">${e.recibe?esc(e.recibe):""}</div><span>Nombre de quien recibe</span></div><div><div class="nt-fi"></div><span>Firma de quien recibe</span></div></div></div>`,{nota:"nv"}); }
 function impPago(n,i){ const g=n.pagos[i], ac=n.pagos.slice(0,i+1).reduce((a,x)=>a+ +x.monto,0); tk("Nota de pago",`<div class="nt-fo">${esc(g.folio)}</div><p class="nt-c">${esc(fmtDMY(g.fecha))} · ${esc(hora(g.creado))}</p>${g.devuelto?'<div class="nt-pr">DEVUELTO</div>':""}${cab(n)}${fila("Nota de venta",esc(n.folio))}${fila("Forma de pago",esc(g.forma))}${g.ref?fila("Referencia",esc(g.ref)):""}${fila("PAGÓ",$m(g.monto),"g")}${fila("Total de la nota",$m(n.total))}${fila("Pagado a la fecha",$m(ac))}${fila("SALDO",$m(Math.max(0,n.total-ac)),"g")}<p class="nt-c">Recibió: ${esc(g.por)}</p>`,n); }
 
 /* ================= Trabajos: laboratorio, aviso y entrega ================= */
@@ -559,7 +567,7 @@ function llega(que){ const pos=el("panel-pos"), i=el("panel-inventario"); if(que
 function inicia(){ if(listo) return; listo=true; const col=(n,f)=>DB.collection(n).limit(5000).onSnapshot(s=>f(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{});
   DB.doc("config/pos").onSnapshot(s=>{ cfg=s.exists?s.data():{}; llega("cfg"); },()=>{});
   col("inventario",l=>{ inv=Object.fromEntries(l.map(({id,...d})=>[id,d])); llega("inv"); }); const ord=l=>l.sort((a,b)=>a.creado<b.creado?1:-1);
-  col("notas",l=>{ notas=ord(l); llega("notas"); }); col("notasPrueba",l=>{ pruebas=ord(l); llega("notas"); }); col("citas",l=>{ citas=l; llega("citas"); }); col("movs",l=>{ movs=l; llega("movs"); });
+  col("notas",l=>{ notas=ord(l); llega("notas"); }); col("notasPrueba",l=>{ pruebas=ord(l); llega("notas"); }); let vistas=null; col("citas",l=>{ citas=l; const w=porConfirmar(), nv=vistas?w.filter(c=>!vistas.has(c.id)):[]; vistas=new Set([...(vistas||[]),...w.map(c=>c.id)]); if(nv.length) aviso(nv.length>1?`${nv.length} citas nuevas desde la página`:`Cita nueva desde la página: ${nv[0].nombre}, ${fmtDMY(nv[0].fecha)}, ${h12(nv[0].hora)}`); llega("citas"); }); col("movs",l=>{ movs=l; llega("movs"); });
   col("caja",l=>{ caja=Object.fromEntries(l.map(d=>[d.id,d])); llega("notas"); }); col("cajaPrueba",l=>{ cajaP=Object.fromEntries(l.map(d=>[d.id,d])); llega("notas"); }); }
 return {inicia,pinta,enExp,reportes(m){ rp=m; llega("rep"); }};
 };

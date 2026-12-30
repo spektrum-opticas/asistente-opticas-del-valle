@@ -3,6 +3,8 @@
    El Administrador elige y aplica para todos los equipos (documento config/temporada); los demás solo lo ven. */
 (()=>{
 "use strict";
+/* La página pública de citas usa solo la animación: sin letrero, sin menú, sin sonido y sin guardar ajustes */
+const PUB=!!window.odvSoloAnimacion;
 /* c: claro [acento, suave, fondo] y oscuro [acento, suave, fondo] · b: degradado del letrero · p: figuras · k: colores de las figuras */
 const TEMAS={
   primavera:{n:"Primavera",t:"¡Llegó la primavera!",m:"Todo florece y se llena de color. Que hoy cada paciente salga viendo mejor.",
@@ -97,7 +99,7 @@ function hoy(){
   const f=new Date(); return [f.getFullYear(),f.getMonth()+1,f.getDate()];
 }
 const lee=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
-const pon=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+const pon=(k,v)=>{ if(PUB) return; try{ localStorage.setItem(k,v); }catch(e){} };
 
 /* ===== Colores ===== */
 const estilo=document.createElement("style"); estilo.id="estColores";
@@ -252,6 +254,7 @@ function programa(a,k,ini){ const [bpm,,txt]=melodia(k),s=60/bpm,sal=a.createGai
 function calla(){ if(!pista) return; const p=pista; pista=null; if(p.sal&&ac){ p.sal.gain.setTargetAtTime(0,ac.currentTime,.12); setTimeout(()=>p.sal.disconnect(),900); } }
 /* Decide si debe sonar. El navegador solo deja sonar después del primer toque o tecla en la app */
 function musica(){
+  if(PUB) return;
   const m=vig().mus; if(!fondo||m==="no"||document.hidden){ if(m==="no") calla(); if(ac&&document.hidden) ac.suspend(); return; }
   if(!ac){ if(!(navigator.userActivation?navigator.userActivation.hasBeenActive:tocado)) return; const C=window.AudioContext||window.webkitAudioContext; if(!C) return; ac=new C(); }
   if(ac.state!=="running"){ ac.resume().then(()=>{ if(ac.state==="running") musica(); }).catch(()=>{}); return; }
@@ -352,7 +355,8 @@ function monta(){
   fondo=document.createElement("canvas"); fondo.id="estFondo"; fondo.setAttribute("aria-hidden","true"); document.body.append(fondo);
   letrero=document.createElement("section"); letrero.id="estLetrero"; letrero.setAttribute("aria-label","Mensaje de temporada");
   letrero.innerHTML='<canvas aria-hidden="true"></canvas><div class="tx"><h2></h2><p></p></div><button type="button" aria-label="Ocultar este mensaje" title="Ocultar este mensaje">×</button>';
-  cvL=letrero.querySelector("canvas"); document.querySelector(".wrap").prepend(letrero);
+  cvL=letrero.querySelector("canvas"); if(PUB){ aplica(); addEventListener("resize",arranca); document.addEventListener("visibilitychange",arranca); quieto.addEventListener("change",arranca); setInterval(aplica,60000); return; }
+  document.querySelector(".wrap").prepend(letrero);
   letrero.querySelector("button").onclick=()=>{ if(!admin) return; cambia({oculto:llave()}); const m=document.getElementById("userMenu"); if(m) setTimeout(()=>{ m.hidden=false; },0); };
   sec=document.createElement("div"); sec.className="menu-sec"; sec.id="estMenu"; sec.hidden=true;
   sec.innerHTML='<span class="label">Decoración en todos los equipos</span><div class="theme" role="radiogroup" aria-label="Animación"><button type="button" role="radio" data-an="si">Con animación</button><button type="button" role="radio" data-an="no">Sin animación</button></div><span class="small muted">Melodía bajita</span><div class="theme" role="radiogroup" aria-label="Melodía"><button type="button" role="radio" data-mu="no">Sin</button><button type="button" role="radio" data-mu="abrir">Al abrir</button><button type="button" role="radio" data-mu="siempre">Continua</button></div><label class="small muted" for="estSel">Temporada</label><select id="estSel"></select><button class="btn ghost sm" type="button" id="estVer"></button><span class="small muted" id="estNota" role="status"></span><button class="btn sm" type="button" id="estGuardar">Aplicar en todos los equipos</button><button class="btn ghost sm" type="button" id="estDescartar">Descartar</button>';
