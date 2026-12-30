@@ -99,7 +99,8 @@ footer{padding:32px 5% calc(32px + env(safe-area-inset-bottom))}.pie{max-width:1
 (()=>{
 "use strict";
 const API="https://mxlmobpziadhpxwpxerr.supabase.co/rest/v1/rpc/", KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14bG1vYnB6aWFkaHB4d3B4ZXJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MzU3MDUsImV4cCI6MjEwMDUxMTcwNX0.MUd_qyCv7cxOwOBLF_m-awL6HhE2fEYblI9G5JhY5aY";
-const $=i=>document.getElementById(i), MUESTRA=new URLSearchParams(location.search).has("muestra");
+const $=i=>document.getElementById(i), MUESTRA=new URLSearchParams(location.search).has("muestra"), DENTRO=window.self!==window.top, PRUEBA=MUESTRA||DENTRO; /* DENTRO: vista del personal en el Asistente; horarios reales, no guarda */
+if(DENTRO){ if(window.odvTemporada) odvTemporada.recibe({anim:false}); /* el Asistente ya pinta la animación encima */ document.querySelectorAll('a[href^="http"]').forEach(a=>{ a.target="_blank"; a.rel="noopener"; }); }
 const MOT=["Examen de la vista","Lentes de contacto","Ajuste de lentes"];
 let dias=[], abierta=false, mot=MOT[0], dia=0, hora=null;
 async function rpc(fn,p){
@@ -114,22 +115,22 @@ function pinta(){
   const c=[]; for(const [t,l] of [["Mañana",dias[dia].h.filter(h=>h<"12")],["Tarde",dias[dia].h.filter(h=>h>="12")]]) if(l.length){ const p=document.createElement("p"); p.className="tu"; p.textContent=t; const g=document.createElement("div"); g.className="ho"; g.append(...l.map(h=>boton(h12(h),h===hora,()=>{ hora=h; pinta(); },`${h12(h)} ${ap(h)}`))); c.push(p,g); }
   $("ho").replaceChildren(...c); $("sig").disabled=!hora; $("sig").textContent=hora?`Continuar: ${h12(hora)} ${ap(hora)}`:"Elige una hora para continuar";
 }
-function ve(n){ for(let i=0;i<4;i++) $("p"+i).hidden=i!==n; if(hora) document.querySelectorAll("[data-res]").forEach(e=>e.textContent=resumen()); if(n>1&&!MUESTRA) $("mu").hidden=true; if(n>1) $("caja").scrollIntoView({block:"start"}); }
+function ve(n){ for(let i=0;i<4;i++) $("p"+i).hidden=i!==n; if(hora) document.querySelectorAll("[data-res]").forEach(e=>e.textContent=resumen()); if(n>1&&!PRUEBA) $("mu").hidden=true; if(n>1) $("caja").scrollIntoView({block:"start"}); }
 function muestra(){ const o=[],d=new Date(); d.setHours(12,0,0,0); while(o.length<10){ d.setDate(d.getDate()+1); const w=d.getDay(); if(!w||(d.getDate()===1&&!d.getMonth())||(d.getDate()===25&&d.getMonth()===11)) continue; const h=[]; for(let m=540;m<(w===6?840:1080);m+=15) if((m<900||m>=960)&&(m/15+d.getDate())%7) h.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")); o.push({f:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,h}); } return {abierta:false,dias:o}; }
 async function carga(){
-  try{ const r=MUESTRA?muestra():await rpc("odv_cita_libres"); dias=r.dias||[]; abierta=r.abierta===true; if(r.temporada&&window.odvTemporada) odvTemporada.recibe(r.temporada); }
+  try{ const r=MUESTRA?muestra():await rpc("odv_cita_libres"); dias=r.dias||[]; abierta=r.abierta===true; if(r.temporada&&!DENTRO&&window.odvTemporada) odvTemporada.recibe(r.temporada); }
   catch(e){ $("carga").textContent="No pudimos cargar los horarios. Escríbenos y te agendamos."; $("waCarga").hidden=false; ve(0); return; }
-  if(!abierta&&!MUESTRA){ $("carga").textContent="La agenda en línea abre pronto. Mientras tanto, escríbenos y te agendamos."; $("waCarga").hidden=false; ve(0); return; }
+  if(!abierta&&!PRUEBA){ $("carga").textContent="La agenda en línea abre pronto. Mientras tanto, escríbenos y te agendamos."; $("waCarga").hidden=false; ve(0); return; }
   if(!dias.length){ $("carga").textContent="Por ahora no hay horarios libres en línea. Escríbenos y buscamos uno."; $("waCarga").hidden=false; ve(0); return; }
-  $("mu").hidden=!MUESTRA; $("mu").textContent="Página de prueba: los horarios son de muestra y ninguna cita se guarda."; dia=0; hora=null; pinta(); ve(1);
+  $("mu").hidden=!PRUEBA; $("mu").textContent=DENTRO?"Vista del personal: los horarios son los reales, pero lo que agendes aquí no se guarda. Para agendar, usa tu Agenda.":"Página de prueba: los horarios son de muestra y ninguna cita se guarda."; dia=0; hora=null; pinta(); ve(1);
 }
 $("sig").onclick=()=>{ if(hora){ $("er").textContent=""; ve(2); } }; $("cam").onclick=()=>ve(1);
 $("otra").onclick=()=>{ $("p2").reset(); ve(0); carga(); };
 $("p2").onsubmit=async e=>{ e.preventDefault(); const n=$("nom").value.trim(), t=$("tel").value.replace(/\D/g,"").replace(/^52(?=\d{10}$)/,""), er=x=>{ $("er").textContent=x; };
   if(n.length<5) return er("Escribe el nombre completo."); if(t.length!==10) return er("El WhatsApp debe tener 10 dígitos."); if(!$("ace").checked) return er("Falta aceptar el aviso de privacidad."); er("");
   if($("tr").value) return; const b=$("env"); b.disabled=true; b.textContent="Agendando…";
-  try{ if(!MUESTRA) await rpc("odv_cita_agendar",{nombre:n,telefono:t,nota:$("nota").value.trim(),motivo:mot,fecha:dias[dia].f,hora,acepta:true});
-    $("quien").textContent=n; $("fin").textContent=MUESTRA?"Así se verá tu cita agendada":"Tu cita quedó agendada"; $("luego").textContent=MUESTRA?"Fue una prueba: no se guardó nada.":"Te escribiremos por WhatsApp para confirmarla. Si necesitas cambiarla o cancelarla, avísanos por ahí mismo."; ve(3); $("p3").focus({preventScroll:true}); }
+  try{ if(!PRUEBA) await rpc("odv_cita_agendar",{nombre:n,telefono:t,nota:$("nota").value.trim(),motivo:mot,fecha:dias[dia].f,hora,acepta:true});
+    $("quien").textContent=n; $("fin").textContent=PRUEBA?"Así se verá tu cita agendada":"Tu cita quedó agendada"; $("luego").textContent=PRUEBA?"Fue una prueba: no se guardó nada.":"Te escribiremos por WhatsApp para confirmarla. Si necesitas cambiarla o cancelarla, avísanos por ahí mismo."; ve(3); $("p3").focus({preventScroll:true}); }
   catch(x){ er(x.message); if(/ocupar/.test(x.message)){ await carga(); if(!$("p1").hidden){ $("mu").hidden=false; $("mu").textContent=x.message; } } }
   b.disabled=false; b.textContent="Agendar mi cita"; };
 carga();

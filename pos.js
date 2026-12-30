@@ -128,8 +128,21 @@ async function verCita(id,s){
   if(r.go==="pos"){ if(ed&&["Próxima","Llegó","En consulta"].includes(c.estado)) guardaCita(c.id,{...c,estado:"Piso de ventas"}).catch(()=>{}); venderA(c.expId,c.id); }
   if(r.go==="del"&&await ask("¿Cancelar esta cita?",`<p><b>${esc(c.nombre)}</b> · ${esc(fmtDMY(c.fecha))}, ${h12(c.hora)}</p><p>El horario queda libre.</p>`,"Cancelar cita","Regresar",true)) guardaCita(c.id,{...c,estado:"Cancelada"}).then(()=>aviso("Cita cancelada")).catch(e=>aviso(e.message,true));
 }
+/* La página pública dentro del Asistente: misma pestaña, se alterna con la Agenda */
+let verPub=false, cfgCitas=null; const URL_CITAS=location.origin+"/citas";
+const selAg=()=>`<div class="ag-alt" role="group" aria-label="Qué ver"><button type="button" data-alt="0" aria-pressed="${!verPub}">Mi agenda</button><button type="button" data-alt="1" aria-pressed="${verPub}">Página de citas</button></div>`;
+const ligaAlt=p=>$$("[data-alt]",p).forEach(b=>b.onclick=()=>{ const v=b.dataset.alt==="1"; if(v===verPub) return; verPub=v; p.innerHTML=""; pintaAgenda(); });
+function barraPub(p){ const b=p.querySelector("[data-pub]"), ab=!!(cfgCitas&&cfgCitas.abierta); if(!b) return;
+  b.innerHTML=`<span class="chip ${ab?"ok":"warn"}">${ab?"Abierta al público":"Cerrada al público"}</span><button class="btn ghost sm" type="button" data-cop>Copiar enlace</button>${esAdmin()?`<button class="btn ${ab?"ghost ":""}sm" type="button" data-abre>${ab?"Cerrar al público":"Abrir al público"}</button>`:""}`;
+  b.querySelector("[data-cop]").onclick=async()=>{ try{ await navigator.clipboard.writeText(URL_CITAS); aviso("Enlace copiado"); }catch(e){ aviso(URL_CITAS); } };
+  const q=b.querySelector("[data-abre]"); if(q) q.onclick=async()=>{ if(!(await ask(ab?"¿Cerrar la página de citas?":"¿Abrir la página de citas?",ab?"<p>Los clientes verán que la agenda en línea abre pronto y el botón de WhatsApp. Las citas ya hechas se quedan en tu agenda.</p>":`<p>Cualquier persona con el enlace podrá agendar en los horarios libres.</p>${reglas().length?"":"<p><b>Ojo:</b> no tienes ningún cierre que se repita, como la hora de comida. La página ofrecerá también esas horas.</p>"}`,ab?"Cerrar al público":"Abrir al público"))) return;
+    try{ await DB.doc("config/citas").set({...cfgCitas,abierta:!ab,actualizado:new Date().toISOString(),por:A.quien()}); cfgCitas={...cfgCitas,abierta:!ab}; barraPub(p); aviso(ab?"Página cerrada al público":"Página abierta al público"); }catch(e){ aviso("No se pudo guardar. Revisa tu conexión.",true); } }; }
+function pintaPub(p){
+  if(!p.querySelector("iframe")){ p.innerHTML=`<section class="step"><div class="ag-top">${selAg()}<div class="row" data-pub></div></div><iframe class="ag-pub" src="/citas" title="Página de citas como la ven los clientes"></iframe></section>`; ligaAlt(p);
+    const f=p.querySelector("iframe"); f.onload=()=>{ try{ const d=f.contentDocument, m=()=>{ f.style.height=Math.max(500,Math.ceil(d.body.getBoundingClientRect().height))+"px"; }; m(); if(window.ResizeObserver) new f.contentWindow.ResizeObserver(m).observe(d.body); }catch(e){} }; }
+  barraPub(p); }
 function pintaAgenda(){
-  const p=el("panel-agenda"); if(!p||p.hidden) return; const h=horario(dia), ed=A.editaAgenda();
+  const p=el("panel-agenda"); if(!p||p.hidden) return; if(verPub) return pintaPub(p); const h=horario(dia), ed=A.editaAgenda();
   const lab=new Date(dia+"T12:00:00").toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const mapa={}; citas.forEach(c=>{ if(c.slot&&c.fecha===dia) mapa[c.hora+"|"+c.cons]=c; });
   if(h) for(const t of horas(dia)) for(const k of [1,2]) if(!mapa[t+"|"+k]){ const r=cerradoEn(dia,t,k); if(r) mapa[t+"|"+k]={...r,hora:t}; }
@@ -137,7 +150,7 @@ function pintaAgenda(){
   const re=citas.filter(c=>c.estado!=="Cancelada"&&c.tipo!=="bloqueo"&&!c.cons).sort((a,b)=>a.fecha<b.fecha?1:-1);
   const fuera=Object.values(mapa).filter(c=>!h||!horas(dia).includes(c.hora));
   const web=porConfirmar(), y=p.querySelector(".ag-g")?.scrollTop||0;
-  p.innerHTML=`<section class="step"><div class="ag-top"><div class="row"><button class="btn ghost sm" data-d="-1" type="button" aria-label="Día anterior">‹</button><button class="btn ghost sm" data-d="0" type="button">Hoy</button><button class="btn ghost sm" data-d="1" type="button" aria-label="Día siguiente">›</button><input type="date" value="${dia}" aria-label="Ir a la fecha"></div><h2>${esc(lab[0].toUpperCase()+lab.slice(1))}</h2>${ed?'<button class="btn ghost sm" type="button" data-cerrar>Cerrar horario</button><button class="btn sm" type="button" data-nueva>+ Nueva cita</button>':""}</div>
+  p.innerHTML=`<section class="step">${selAg()}<div class="ag-top"><div class="row"><button class="btn ghost sm" data-d="-1" type="button" aria-label="Día anterior">‹</button><button class="btn ghost sm" data-d="0" type="button">Hoy</button><button class="btn ghost sm" data-d="1" type="button" aria-label="Día siguiente">›</button><input type="date" value="${dia}" aria-label="Ir a la fecha"></div><h2>${esc(lab[0].toUpperCase()+lab.slice(1))}</h2>${ed?'<button class="btn ghost sm" type="button" data-cerrar>Cerrar horario</button><button class="btn sm" type="button" data-nueva>+ Nueva cita</button>':""}</div>
     ${web.length?`<div class="ag-web"><b>Citas de la página por confirmar (${web.length})</b>${web.map(c=>`<div>${chip(c)}<span class="small muted">${esc(fmtDMY(c.fecha))}, ${h12(c.hora)}</span></div>`).join("")}</div>`:""}
     <div class="ag-ley">${EST.map(e=>`<span><i style="background:${ESTC[e]}"></i>${e}</span>`).join("")}</div>
     ${h?`<div class="ag-g"><div class="ag-h"></div><div class="ag-h">Consultorio 1</div><div class="ag-h">Consultorio 2</div><div class="ag-h">Para reasignar (${re.length})</div>
@@ -146,7 +159,7 @@ function pintaAgenda(){
     ${fuera.length?`<p class="small">Fuera de horario: ${fuera.map(chip).join(" ")}</p>`:""}</section>`;
   const g=p.querySelector(".ag-g"); if(g) g.scrollTop=y;
   $$("[data-d]",p).forEach(b=>b.onclick=()=>{ dia=+b.dataset.d?masDias(dia,+b.dataset.d):hoy(); pintaAgenda(); }); p.querySelector("input[type=date]").onchange=e=>{ if(e.target.value){ dia=e.target.value; pintaAgenda(); } };
-  const n=p.querySelector("[data-nueva]"); if(n) n.onclick=()=>{ const l=horas(dia).find(t=>!mapa[t+"|1"]&&(dia!==hoy()||t>=hm(new Date().getHours()*60))); nuevaCita({hora:l||"09:00"}); };
+  ligaAlt(p); const n=p.querySelector("[data-nueva]"); if(n) n.onclick=()=>{ const l=horas(dia).find(t=>!mapa[t+"|1"]&&(dia!==hoy()||t>=hm(new Date().getHours()*60))); nuevaCita({hora:l||"09:00"}); };
   const bc=p.querySelector("[data-cerrar]"); if(bc) bc.onclick=()=>bloqueo({fecha:dia,hora:"15:00",cons:0});
   $$("[data-c]",p).forEach(b=>{ b.onclick=()=>verCita(b.dataset.c,b.parentNode.dataset.s); b.ondragstart=e=>e.dataTransfer.setData("text/plain",b.dataset.c); });
   $$(".ag-v",p).forEach(b=>b.onclick=()=>{ const [t,k]=b.parentNode.dataset.s.split("|"); nuevaCita({hora:t,cons:+k}); });
@@ -565,6 +578,7 @@ function pinta(q){ if(q==="agenda") pintaAgenda(); else if(q==="pos") pintaPos()
 /* Al llegar datos nuevos no se borra lo que alguien está escribiendo */
 function llega(que){ const pos=el("panel-pos"), i=el("panel-inventario"); if(que==="citas") pintaAgenda(); if(pos&&!pos.hidden&&!ocupado()){ if(vista==="imp"||AJ) ; else if(vista==="venta"){ if(que==="inv"||que==="cfg"){ if(!B.items.length&&!B.expId) pintaPos(); else { el("posC")._res&&el("posC")._res(); lineas(); } } } else if(que==="rep"?["trab","reporte"].includes(vista):que!=="citas"&&que!=="movs") pintaPos(); } if(i&&!i.hidden&&!ocupado()&&["inv","movs","cfg"].includes(que)) pintaInv(); enExp(); }
 function inicia(){ if(listo) return; listo=true; const col=(n,f)=>DB.collection(n).limit(5000).onSnapshot(s=>f(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{});
+  DB.doc("config/citas").onSnapshot(s=>{ cfgCitas=s.exists?s.data():{}; if(verPub) pintaAgenda(); },()=>{});
   DB.doc("config/pos").onSnapshot(s=>{ cfg=s.exists?s.data():{}; llega("cfg"); },()=>{});
   col("inventario",l=>{ inv=Object.fromEntries(l.map(({id,...d})=>[id,d])); llega("inv"); }); const ord=l=>l.sort((a,b)=>a.creado<b.creado?1:-1);
   col("notas",l=>{ notas=ord(l); llega("notas"); }); col("notasPrueba",l=>{ pruebas=ord(l); llega("notas"); }); let vistas=null; col("citas",l=>{ citas=l; const w=porConfirmar(), nv=vistas?w.filter(c=>!vistas.has(c.id)):[]; vistas=new Set([...(vistas||[]),...w.map(c=>c.id)]); if(nv.length) aviso(nv.length>1?`${nv.length} citas nuevas desde la página`:`Cita nueva desde la página: ${nv[0].nombre}, ${fmtDMY(nv[0].fecha)}, ${h12(nv[0].hora)}`); llega("citas"); }); col("movs",l=>{ movs=l; llega("movs"); });
