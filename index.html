@@ -385,6 +385,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pv-pg{display:flex;gap:8px;margin-bottom:8px}.pv-pg select{flex:1}.pv-pg input{flex:1;text-align:right}.pv-cam input{display:inline-block;width:110px}
 #pvPie{display:flex;flex-direction:column;gap:10px}
 .ag-top{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}.ag-top h2{flex:1 1 200px}
+/* iPhone y iPad: con menos de 16px Safari acerca la pantalla al tocar un campo */
+@supports (-webkit-touch-callout:none){.ag-top input,.dlg.pv input:not([type=checkbox]),.dlg.pv select,.dlg.pv textarea,.pv-f input,.pv-f select,.pv-ln input,.pv-pg input,.pv-pg select,.pv-cam input,.toolbar select,input.search,input[type=search],.map input,.map select{font-size:16px!important}}
+@media (pointer:coarse){.ag-top .btn.sm,.dlg.pv .btn.sm,.ag-top input{min-height:44px}.dlg.pv a.btn.sm{display:inline-flex;align-items:center}}
 .ag-alt{display:inline-flex;width:max-content;max-width:100%;align-self:flex-start;justify-self:start;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}.ag-alt button{font:inherit;font-weight:700;font-size:.92rem;min-height:44px;padding:6px 16px;border:0;background:var(--surface);color:var(--ink);cursor:pointer}.ag-alt button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.ag-alt button:focus-visible{outline:3px solid var(--accent);outline-offset:-5px}
 .ag-pub{display:block;width:100%;height:80vh;border:1px solid var(--line);border-radius:10px;background:#fff}
 .ag-web{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 12px;border:1px solid var(--line);background:var(--accent-soft);border-radius:8px;padding:10px 12px;margin-bottom:10px}.ag-web>b{grid-column:1/-1}
